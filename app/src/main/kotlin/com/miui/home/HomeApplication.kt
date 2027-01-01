@@ -527,7 +527,12 @@ class HomeApplication : Application() {
     }
 
     private val securityHandler = Handler(Looper.getMainLooper())
-    private val updateVisibility = Runnable { scope.launch { refresh() } }
+    // Before the first unlock there may be no workspace to update. ACTION_USER_UNLOCKED
+    // loads it and rescans every package, so earlier callbacks can be dropped.
+    private val workspaceAvailable
+        get() = current.value != null || getSystemService<UserManager>()?.isUserUnlocked == true
+
+    private val updateVisibility = Runnable { scope.launch { if (workspaceAvailable) refresh() } }
     private val securityApps = object : ContentObserver(securityHandler) {
         override fun onChange(selfChange: Boolean) {
             securityHandler.removeCallbacks(updateVisibility)
@@ -566,6 +571,7 @@ class HomeApplication : Application() {
     private val packages = object : LauncherApps.Callback() {
         override fun onPackageAdded(packageName: String, user: UserHandle) {
             scope.launch {
+                if (!workspaceAvailable) return@launch
                 refresh(setOf(packageName))
                 val profile = apps.serial(user)
                 change { state ->
@@ -587,6 +593,7 @@ class HomeApplication : Application() {
 
         override fun onPackageRemoved(packageName: String, user: UserHandle) {
             scope.launch {
+                if (!workspaceAvailable) return@launch
                 refresh(setOf(packageName))
                 val profile = apps.serial(user)
                 if (profile < 0 || apps.isInstalled(packageName, user)) return@launch
@@ -608,6 +615,7 @@ class HomeApplication : Application() {
         override fun onPackageChanged(packageName: String, user: UserHandle) {
             if (packageName == "com.miui.voiceassist") navigationActions.refresh()
             scope.launch {
+                if (!workspaceAvailable) return@launch
                 refresh(setOf(packageName))
                 val progress = downloads.value[packageName]
                 if (user == android.os.Process.myUserHandle() && progress?.percent == 100) {
