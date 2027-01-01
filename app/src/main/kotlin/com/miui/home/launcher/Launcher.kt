@@ -43,6 +43,7 @@ import com.miui.home.model.Item
 import com.miui.home.model.ItemType
 import com.miui.home.model.isLauncherTablet
 import com.miui.home.model.foldableDevice
+import com.miui.home.model.miuiBuild
 import com.miui.home.model.parsedIntent
 import com.miui.home.model.secondPackage
 import com.miui.home.model.horizontalSplit
@@ -501,6 +502,16 @@ open class Launcher : ComponentActivity() {
     }
 
     fun askXiaoAi(source: String) {
+        if (!miuiBuild) {
+            val google = "com.google.android.googlequicksearchbox"
+            val launch = packageManager.getLaunchIntentForPackage(google)
+            val assist = Intent(Intent.ACTION_ASSIST).setPackage(google).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (launch != null && open(launch) || open(assist) || open(Intent(Intent.ACTION_ASSIST).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))) {
+                return
+            }
+            home.toast(R.string.not_available)
+            return
+        }
         val intent = Intent(Intent.ACTION_ASSIST)
             .setClassName("com.miui.voiceassist", "com.xiaomi.voiceassistant.VoiceService")
             .putExtra("mirim_service_boost", true)
