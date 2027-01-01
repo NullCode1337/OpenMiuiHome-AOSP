@@ -78,6 +78,7 @@ abstract class NavigationSettings(private val positionOnly: Boolean) :
                 "show_mistake_touch_toast", "multi_finger_slide")) {
                 contentResolver.registerContentObserver(Settings.Global.getUriFor(key), false, observer)
             }
+            contentResolver.registerContentObserver(Settings.Secure.getUriFor("navigation_mode"), false, observer)
             for (key in keyTriggers.map { it.first } + KEY_ORDER) {
                 contentResolver.registerContentObserver(Settings.System.getUriFor(key), false, observer)
             }
@@ -86,7 +87,11 @@ abstract class NavigationSettings(private val positionOnly: Boolean) :
         }
         val actions = home.navigationActions
         val shortcuts by actions.options.collectAsStateWithLifecycle()
-        val gestures = remember(revision) { Settings.Global.getInt(contentResolver, "force_fsg_nav_bar", 0) == 1 }
+        val gestures = remember(revision) {
+            val miuiGestures = Settings.Global.getInt(contentResolver, "force_fsg_nav_bar", -1)
+            if (miuiGestures >= 0) miuiGestures == 1
+            else Settings.Secure.getInt(contentResolver, "navigation_mode", 0) == 2
+        }
         var guide by rememberSaveable { mutableStateOf<Guide?>(null) }
         val prefs = remember { createDeviceProtectedStorageContext().getSharedPreferences("launcher_sharedpreference", MODE_PRIVATE) }
         var replaceDock by remember { mutableStateOf<Pair<String, String>?>(null) }

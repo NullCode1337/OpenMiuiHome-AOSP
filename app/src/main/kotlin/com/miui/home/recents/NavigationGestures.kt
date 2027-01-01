@@ -517,6 +517,7 @@ class NavigationGestures(
         if (BuildConfig.FLAVOR != "system" || observed) return
         observed = true
         service.contentResolver.registerContentObserver(Settings.Global.getUriFor("force_fsg_nav_bar"), false, settings)
+        service.contentResolver.registerContentObserver(Settings.Secure.getUriFor("navigation_mode"), false, settings)
         for (key in listOf("assistant", "google_assist_enable")) {
             service.contentResolver.registerContentObserver(Settings.Secure.getUriFor(key), false, assistantSettings)
         }
@@ -551,7 +552,12 @@ class NavigationGestures(
 
     fun refresh() {
         if (!observed) return
-        val enabled = Settings.Global.getInt(service.contentResolver, "force_fsg_nav_bar", 0) != 0
+        val miuiGestures = Settings.Global.getInt(service.contentResolver, "force_fsg_nav_bar", -1)
+        val enabled = if (miuiGestures >= 0) {
+            miuiGestures != 0
+        } else {
+            Settings.Secure.getInt(service.contentResolver, "navigation_mode", 0) == 2
+        }
         if (gestureNavigation == enabled && (monitor != null || edgeStubsAttached || bottomFallback != null)) {
             // Starting transient Home from a landscape task sends a portrait
             // configuration before UP. Releasing the monitor here would return

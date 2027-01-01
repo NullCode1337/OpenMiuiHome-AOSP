@@ -71,6 +71,7 @@ class NavigationActions(private val app: HomeApplication) {
         listOf("force_fsg_nav_bar", "hide_gesture_line", "decoration_bottom_width", "show_mistake_touch_toast").forEach {
             resolver.registerContentObserver(Settings.Global.getUriFor(it), false, settings)
         }
+        resolver.registerContentObserver(Settings.Secure.getUriFor("navigation_mode"), false, settings)
         refresh()
     }
 
@@ -99,7 +100,11 @@ class NavigationActions(private val app: HomeApplication) {
                 .takeIf { it > 0 } ?: app.resources.displayMetrics.widthPixels * .33f
             current.value = NavOptions(shortcuts, selected, width,
                 hidden = Settings.Global.getInt(resolver, "hide_gesture_line", 0) == 1,
-                buttons = Settings.Global.getInt(resolver, "force_fsg_nav_bar", 1) == 0,
+                buttons = run {
+                    val miuiGestures = Settings.Global.getInt(resolver, "force_fsg_nav_bar", -1)
+                    if (miuiGestures >= 0) miuiGestures == 0
+                    else Settings.Secure.getInt(resolver, "navigation_mode", 2) != 2
+                },
                 confirmation = Settings.Global.getInt(resolver, "show_mistake_touch_toast", 1) != 0)
             if (current.value.selected(NavTrigger.LONG_PRESS)?.id == "VoiceAssistantVoiceInput") {
                 recordAreaHeight = runCatching {
