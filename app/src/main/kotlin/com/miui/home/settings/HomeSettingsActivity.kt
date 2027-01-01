@@ -342,7 +342,6 @@ abstract class SettingsScreen(private val titleId: Int) : ComponentActivity() {
         }
         settingsCard(R.string.layout_title) {
             ToggleSetting(state, Preference.FILL, R.string.fill_gaps, singleLineMargin)
-            ToggleSetting(state, Preference.LOCK, R.string.lock_full, singleLineMargin)
             if (tablet) {
                 ToggleRow(stringResource(R.string.no_word), state.get(Preference.NO_WORD) == "all", singleLineMargin) { enabled ->
                     home.set(Preference.NO_WORD, if (enabled) "all" else "off")

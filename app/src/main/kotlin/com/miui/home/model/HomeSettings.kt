@@ -142,7 +142,7 @@ data class HomeState(
     }
 
     val simple get() = mode == "elderlyMan"
-    val locked get() = enabled(Preference.LOCK)
+    val locked get() = false
     val maximumScale get() = when (workspace.grid.columns) {
         3 -> .72f
         4 -> .69f
