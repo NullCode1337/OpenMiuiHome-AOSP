@@ -238,6 +238,7 @@ private object GestureDelayRegion {
     private val redirect by lazy {
         runCatching { manager?.javaClass?.getMethod("requestRedirect", Integer.TYPE) }.getOrNull()
     }
+    val supported get() = redirect != null
     private val motionEventId by lazy {
         runCatching { MotionEvent::class.java.getMethod("getId") }.getOrNull()
     }
@@ -787,8 +788,10 @@ class NavigationGestures(
     // Matches HyperOS 4 (8.01.03.1675) BaseRecentsImpl::add_gesture_stub_view_window:
     // GestureStubLeft/Right sit at TYPE_MAGNIFICATION_OVERLAY (2027, Z-layer 28), strictly
     // below SecurityCenter's Smart Sidebar handle (TYPE_DISPLAY_OVERLAY 2026, Z-layer 29).
+    // On non-HyperOS builds without MiInputDispatcher penetration/redirect, SystemUI owns
+    // edge-back and blocking overlay stubs would swallow app edge touches.
     private fun syncEdgeStubs() {
-        if (!shouldAttachEdgeStubs(gestureNavigation, hasEdgeHold)) {
+        if (!GestureDelayRegion.supported || !shouldAttachEdgeStubs(gestureNavigation, hasEdgeHold)) {
             releaseEdgeStubs()
             return
         }
@@ -901,6 +904,9 @@ class NavigationGestures(
     }
 
     private fun beginFallbackSide(x: Float, y: Float): SideEdge {
+        // Without MiuiInputManager, SystemUI's edge-swipe monitor owns back gestures.
+        // Only observe edges passively when an explicit edge-hold shortcut is configured.
+        if (!GestureDelayRegion.supported && gestureNavigation && !hasEdgeHold) return SideEdge.NONE
         if (!shouldAttachEdgeStubs(gestureNavigation, hasEdgeHold)) return SideEdge.NONE
         val layout = edgeStubLayout(displayWidth, displayHeight, density, statusBarHeightPx(), foldableDevice, tablet)
             ?: return SideEdge.NONE
@@ -967,7 +973,7 @@ class NavigationGestures(
             service.home.appDock?.hide()
             switcher.resetHistory()
             if (switcher.tracking) switcher.cancel()
-            if (gestureNavigation && service.home.backHook.acceptEdgeDown(event, fromRight)) {
+            if (GestureDelayRegion.supported && gestureNavigation && service.home.backHook.acceptEdgeDown(event, fromRight)) {
                 if (fromStub) redirectSideEvent(downId)
                 return false
             }
@@ -1002,8 +1008,9 @@ class NavigationGestures(
         val up = sideDownY - y
         val inward = if (sideEdge == SideEdge.RIGHT) -dx else dx
 
-        // Fallback InputMonitor path in three-button navigation: observe passively until hold fires.
-        if (!gestureNavigation && !sideFromStub) {
+        // Fallback InputMonitor path in three-button navigation or non-HyperOS edge-hold:
+        // observe passively until hold fires without racing SystemUI's edge-back monitor.
+        if ((!gestureNavigation || !GestureDelayRegion.supported) && !sideFromStub) {
             if (event.actionMasked == MotionEvent.ACTION_MOVE && inward > abs(up)) {
                 val dt = (event.eventTime - sideLastTime).coerceAtLeast(1L)
                 val moveSpeed = abs(x - sideLastX) / dt
