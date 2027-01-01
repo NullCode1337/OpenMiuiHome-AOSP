@@ -13,6 +13,8 @@ import android.content.pm.PackageManager
 import android.content.res.Configuration
 import com.miui.home.model.Preference
 import com.miui.home.recents.freeformOptions
+import com.miui.home.recents.launchLmoFreeform
+import com.miui.home.recents.useLmoFreeform
 import android.graphics.Rect
 import android.hardware.input.InputManager
 import android.os.Bundle
@@ -440,6 +442,11 @@ open class Launcher : ComponentActivity() {
             }
             if (!floating && primary && entry != null && item.type == ItemType.APP &&
                 home.transitions.returning?.launch(entry.key.component, entry.userId) == true) {
+                home.markLaunched(entry.key)
+                return
+            }
+            if (floating && entry != null && useLmoFreeform(this) &&
+                launchLmoFreeform(this, entry.packageName, entry.key.component.className, entry.userId)) {
                 home.markLaunched(entry.key)
                 return
             }

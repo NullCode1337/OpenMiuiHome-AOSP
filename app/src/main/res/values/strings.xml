@@ -134,6 +134,9 @@
     <string name="double_tap_mode_privileged">Privileged (keeps biometrics)</string>
     <string name="double_tap_mode_device_admin">Device admin</string>
     <string name="double_tap_privileged_unavailable">Privileged screen lock is unavailable</string>
+    <string name="freeform_mode">Freeform window mode</string>
+    <string name="freeform_mode_lmo">LMOFreeform</string>
+    <string name="freeform_mode_native">Native / Xiaomi freeform</string>
     <string name="mode">Home screen</string>
     <string name="classic">Classic</string>
     <string name="drawer">With App drawer</string>

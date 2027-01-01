@@ -56,7 +56,9 @@ import com.miui.home.launcher.SearchBarStyle
 import com.miui.home.launcher.searchBarStyles
 import com.miui.home.launcher.searchIcon
 import com.miui.home.recents.freeformOptions
+import com.miui.home.recents.launchLmoFreeform
 import com.miui.home.recents.supportsFreeform
+import com.miui.home.recents.useLmoFreeform
 import com.miui.home.settings.SearchSettingsActivity
 import com.miui.home.widget.GOOGLE_SEARCH
 import com.miui.home.widget.SELECTED_ENGINE
@@ -206,6 +208,10 @@ private fun Interactions.customizeSearchWidget() {
         GOOGLE_SEARCH, "com.google.android.apps.search.googleapp.searchwidget.settings.customization.WidgetCustomizationActivity",
     ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     if (supportsFreeform(activity, GOOGLE_SEARCH)) {
+        if (useLmoFreeform(activity) &&
+            launchLmoFreeform(activity, GOOGLE_SEARCH, intent.component!!.className)) {
+            return
+        }
         val opened = runCatching { activity.startActivity(intent, freeformOptions(activity).toBundle()) }.isSuccess
         if (opened) return
     }

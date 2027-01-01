@@ -77,8 +77,43 @@ data class RecentTask(
     fun blurred(packages: Set<String>) = packageName in packages || panes.any { it.task.packageName in packages }
 }
 
+private const val LMO_FREEFORM_PACKAGE = "com.libremobileos.freeform"
+private const val LMO_FREEFORM_ACTION = "com.libremobileos.freeform.START_FREEFORM"
+private const val LMO_FREEFORM_PERMISSION = "com.libremobileos.permission.START_FREEFORM"
+
+internal fun hasLmoFreeform(context: Context): Boolean = runCatching {
+    context.packageManager.getApplicationInfo(LMO_FREEFORM_PACKAGE, 0).enabled &&
+        context.checkSelfPermission(LMO_FREEFORM_PERMISSION) == PackageManager.PERMISSION_GRANTED
+}.getOrDefault(false)
+
+internal fun useLmoFreeform(context: Context): Boolean =
+    context.home.state.value?.get(Preference.FREEFORM_MODE) != "native" && hasLmoFreeform(context)
+
+internal fun launchLmoFreeform(
+    context: Context,
+    packageName: String,
+    activityName: String,
+    userId: Int = 0,
+    taskId: Int = -1,
+): Boolean {
+    if (!hasLmoFreeform(context)) return false
+    val intent = Intent(LMO_FREEFORM_ACTION)
+        .setPackage(LMO_FREEFORM_PACKAGE)
+        .putExtra("packageName", packageName)
+        .putExtra("activityName", activityName)
+        .putExtra("userId", userId)
+        .putExtra("taskId", taskId)
+    return runCatching {
+        context.sendBroadcast(intent)
+        true
+    }.onFailure {
+        Log.w("HomeFreeform", "Failed to launch LMOFreeform", it)
+    }.getOrDefault(false)
+}
+
 internal fun supportsFreeform(context: Context, pkg: String): Boolean {
     if (com.miui.home.BuildConfig.FLAVOR != "system") return false
+    if (useLmoFreeform(context)) return true
     return runCatching {
         Class.forName("android.util.MiuiMultiWindowUtils")
             .getMethod("packageSupportFreeform", Context::class.java, String::class.java)
@@ -525,6 +560,10 @@ class TaskRepository(private val context: Context) {
     fun windowed(task: RecentTask): Boolean {
         if (context.home.trial != null) return false
         if (task.id < 0 || !privileged) return false
+        if (useLmoFreeform(context) &&
+            launchLmoFreeform(context, task.component.packageName, task.component.className, task.userId, task.id)) {
+            return true
+        }
         return runCatching {
             open(task, freeformOptions(context).toBundle())
         }.getOrDefault(false)

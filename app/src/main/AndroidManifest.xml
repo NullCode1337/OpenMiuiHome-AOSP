@@ -12,6 +12,7 @@
         <package android:name="com.miui.home" />
         <package android:name="com.miui.personalassistant" />
         <package android:name="com.google.android.googlequicksearchbox" />
+        <package android:name="com.libremobileos.freeform" />
         <package android:name="com.android.quicksearchbox" />
         <package android:name="com.miui.weather2" />
     </queries>

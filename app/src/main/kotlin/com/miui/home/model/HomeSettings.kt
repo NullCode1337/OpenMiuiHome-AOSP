@@ -15,6 +15,7 @@ object Preference {
     const val FILL = "auto_fill_empty"
     const val DOUBLE_TAP = "double_tap_lock"
     const val DOUBLE_TAP_MODE = "double_tap_lock_mode"
+    const val FREEFORM_MODE = "freeform_mode"
     const val GRID = "screen_grid"
     const val UP = "slide_up_gesture"
     const val DOWN = "pull_down_gesture"
@@ -64,6 +65,7 @@ object Preference {
         DRAWER_COLOR to listOf("system", "light", "dark"),
         DRAWER_SCROLL to listOf("bar", "letters"),
         DOUBLE_TAP_MODE to listOf("privileged", "device_admin"),
+        FREEFORM_MODE to listOf("lmo", "native"),
     )
     val toggles = mapOf(
         LOCK to false, FILL to true, DOUBLE_TAP to false, ASSISTANT to true,

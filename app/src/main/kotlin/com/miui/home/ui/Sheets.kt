@@ -144,6 +144,8 @@ fun settingLabel(key: String, value: String): String {
         "bar" -> R.string.drawer_bar
         "privileged" -> R.string.double_tap_mode_privileged
         "device_admin" -> R.string.double_tap_mode_device_admin
+        "lmo" -> R.string.freeform_mode_lmo
+        "native" -> R.string.freeform_mode_native
         else -> return value.replace('x', '×')
     }
     return stringResource(stringId)

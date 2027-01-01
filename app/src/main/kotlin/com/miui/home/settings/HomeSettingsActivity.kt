@@ -263,6 +263,7 @@ abstract class SettingsScreen(private val titleId: Int) : ComponentActivity() {
                             )
                         }
                         ToggleSetting(state, Preference.MEMORY, R.string.show_memory, singleLineMargin)
+                        Choice(state, Preference.FREEFORM_MODE, R.string.freeform_mode)
                         ArrowPreference(
                             title = stringResource(R.string.blur_preview),
                             summary = stringResource(R.string.blur_preview_summary),
