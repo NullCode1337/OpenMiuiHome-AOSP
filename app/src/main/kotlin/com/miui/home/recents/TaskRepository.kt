@@ -29,6 +29,7 @@ import com.miui.home.model.AppEntry
 import com.miui.home.model.Preference
 import com.miui.home.model.HomeState
 import com.miui.home.model.isLauncherTablet
+import com.miui.home.model.miuiBuild
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -93,8 +94,15 @@ internal fun hasLmoFreeform(context: Context): Boolean =
     hasLmoFreeformPackage(context) &&
         context.checkSelfPermission(LMO_FREEFORM_PERMISSION) == PackageManager.PERMISSION_GRANTED
 
-internal fun useLmoFreeform(context: Context): Boolean =
-    context.home.state.value?.get(Preference.FREEFORM_MODE) != "native" && hasLmoFreeformPackage(context)
+internal fun defaultFreeformMode(context: Context): String {
+    val privileged = context.checkSelfPermission(LMO_FREEFORM_PERMISSION) == PackageManager.PERMISSION_GRANTED
+    return if (!privileged && !miuiBuild) "lmo_root" else "lmo"
+}
+
+internal fun useLmoFreeform(context: Context): Boolean {
+    val mode = context.home.state.value?.preferences?.get(Preference.FREEFORM_MODE) ?: defaultFreeformMode(context)
+    return mode != "native" && hasLmoFreeformPackage(context)
+}
 
 private fun launchLmoFreeformRoot(
     context: Context,
@@ -135,7 +143,7 @@ internal fun launchLmoFreeform(
     taskId: Int = -1,
 ): Boolean {
     if (!hasLmoFreeformPackage(context)) return false
-    val mode = context.home.state.value?.get(Preference.FREEFORM_MODE) ?: "lmo"
+    val mode = context.home.state.value?.preferences?.get(Preference.FREEFORM_MODE) ?: defaultFreeformMode(context)
     if (mode == "lmo_root") {
         return launchLmoFreeformRoot(context, packageName, activityName, userId, taskId)
     }

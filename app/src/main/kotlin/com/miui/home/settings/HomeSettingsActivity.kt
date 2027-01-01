@@ -37,6 +37,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.miui.home.model.DrawerCategory
 import com.miui.home.launcher.hasGoogleDiscover
+import com.miui.home.recents.defaultFreeformMode
 import com.miui.home.model.HomeState
 import com.miui.home.model.internationalBuild
 import com.miui.home.model.isLauncherTablet
@@ -263,7 +264,15 @@ abstract class SettingsScreen(private val titleId: Int) : ComponentActivity() {
                             )
                         }
                         ToggleSetting(state, Preference.MEMORY, R.string.show_memory, singleLineMargin)
-                        Choice(state, Preference.FREEFORM_MODE, R.string.freeform_mode)
+                        val freeformChoices = state.settingChoices(Preference.FREEFORM_MODE)
+                        val currentFreeform = state.preferences[Preference.FREEFORM_MODE] ?: defaultFreeformMode(this@SettingsScreen)
+                        GlassDropdownPreference(
+                            backdrop = LocalPanelBackdrop.current,
+                            title = stringResource(R.string.freeform_mode),
+                            items = freeformChoices.map { settingLabel(Preference.FREEFORM_MODE, it) },
+                            selectedIndex = freeformChoices.indexOf(currentFreeform).coerceAtLeast(0),
+                            onSelectedIndexChange = { index -> home.set(Preference.FREEFORM_MODE, freeformChoices[index]) },
+                        )
                         ArrowPreference(
                             title = stringResource(R.string.blur_preview),
                             summary = stringResource(R.string.blur_preview_summary),
