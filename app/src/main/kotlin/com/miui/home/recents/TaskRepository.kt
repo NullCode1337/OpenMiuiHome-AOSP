@@ -83,14 +83,26 @@ internal fun supportsFreeform(context: Context, pkg: String): Boolean {
         Class.forName("android.util.MiuiMultiWindowUtils")
             .getMethod("packageSupportFreeform", Context::class.java, String::class.java)
             .invoke(null, context, pkg) == true
-    }.getOrDefault(context.packageManager.hasSystemFeature(PackageManager.FEATURE_FREEFORM_WINDOW_MANAGEMENT))
+    }.getOrDefault(
+        context.packageManager.hasSystemFeature(PackageManager.FEATURE_FREEFORM_WINDOW_MANAGEMENT) ||
+            android.provider.Settings.Global.getInt(context.contentResolver, "enable_freeform_support", 0) != 0,
+    )
 }
 
 internal fun freeformOptions(context: Context): ActivityOptions {
     val options = ActivityOptions.makeBasic()
     ActivityOptions::class.java.getMethod("setLaunchWindowingMode", Integer.TYPE).invoke(options, 5)
-    options.launchBounds = Class.forName("android.util.MiuiMultiWindowUtils")
-        .getMethod("getFreeformRect", Context::class.java).invoke(null, context) as Rect
+    options.launchBounds = runCatching {
+        Class.forName("android.util.MiuiMultiWindowUtils")
+            .getMethod("getFreeformRect", Context::class.java).invoke(null, context) as Rect
+    }.getOrElse {
+        val metrics = context.resources.displayMetrics
+        val width = (metrics.widthPixels * .68f).toInt()
+        val height = (metrics.heightPixels * .60f).toInt()
+        val left = (metrics.widthPixels - width) / 2
+        val top = (metrics.heightPixels - height) / 2
+        Rect(left, top, left + width, top + height)
+    }
     return options
 }
 
