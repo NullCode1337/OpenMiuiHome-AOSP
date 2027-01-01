@@ -515,7 +515,8 @@ fun Indicator(ui: Interactions, state: HomeState, metrics: Geometry, pager: Page
             ui.activity.userPresent?.project(this, UnlockProjection.INDICATOR)
         },
         contentAlignment = Alignment.Center) {
-        if (metrics.capsule && !edit && reveal < .999f) {
+        val drawerActive = ui.panel == Panel.SEARCH || ui.showingDrawer || ui.drawerProgress > 0f
+        if (metrics.capsule && !edit && reveal < .999f && !drawerActive) {
             Box(Modifier.graphicsLayer {
                 alpha = 1f - reveal
                 scaleX = 1f - .18f * reveal
