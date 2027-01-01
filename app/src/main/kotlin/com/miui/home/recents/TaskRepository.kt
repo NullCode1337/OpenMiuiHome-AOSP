@@ -31,7 +31,9 @@ import com.miui.home.model.HomeState
 import com.miui.home.model.isLauncherTablet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.concurrent.TimeUnit
 
 data class RecentPane(val task: RecentTask, val bounds: Rect)
 
@@ -81,13 +83,49 @@ private const val LMO_FREEFORM_PACKAGE = "com.libremobileos.freeform"
 private const val LMO_FREEFORM_ACTION = "com.libremobileos.freeform.START_FREEFORM"
 private const val LMO_FREEFORM_PERMISSION = "com.libremobileos.permission.START_FREEFORM"
 
-internal fun hasLmoFreeform(context: Context): Boolean = runCatching {
-    context.packageManager.getApplicationInfo(LMO_FREEFORM_PACKAGE, 0).enabled &&
-        context.checkSelfPermission(LMO_FREEFORM_PERMISSION) == PackageManager.PERMISSION_GRANTED
+private val SAFE_COMPONENT_NAME = Regex("^[A-Za-z0-9._\$]+$")
+
+internal fun hasLmoFreeformPackage(context: Context): Boolean = runCatching {
+    context.packageManager.getApplicationInfo(LMO_FREEFORM_PACKAGE, 0).enabled
 }.getOrDefault(false)
 
+internal fun hasLmoFreeform(context: Context): Boolean =
+    hasLmoFreeformPackage(context) &&
+        context.checkSelfPermission(LMO_FREEFORM_PERMISSION) == PackageManager.PERMISSION_GRANTED
+
 internal fun useLmoFreeform(context: Context): Boolean =
-    context.home.state.value?.get(Preference.FREEFORM_MODE) != "native" && hasLmoFreeform(context)
+    context.home.state.value?.get(Preference.FREEFORM_MODE) != "native" && hasLmoFreeformPackage(context)
+
+private fun launchLmoFreeformRoot(
+    context: Context,
+    packageName: String,
+    activityName: String,
+    userId: Int,
+    taskId: Int,
+): Boolean {
+    if (!SAFE_COMPONENT_NAME.matches(packageName) || !SAFE_COMPONENT_NAME.matches(activityName)) return false
+    val command = "am broadcast -a $LMO_FREEFORM_ACTION -p $LMO_FREEFORM_PACKAGE " +
+        "--es packageName $packageName --es activityName $activityName " +
+        "--ei userId $userId --ei taskId $taskId"
+    context.home.scope.launch(Dispatchers.IO) {
+        runCatching {
+            val process = ProcessBuilder("su", "-c", command)
+                .redirectErrorStream(true)
+                .start()
+            val finished = process.waitFor(3, TimeUnit.SECONDS)
+            if (!finished) {
+                process.destroyForcibly()
+                Log.w("HomeFreeform", "Root LMOFreeform broadcast timed out")
+            } else if (process.exitValue() != 0) {
+                val output = process.inputStream.bufferedReader().readText().trim()
+                Log.w("HomeFreeform", "Root LMOFreeform broadcast failed (${process.exitValue()}): $output")
+            }
+        }.onFailure {
+            Log.w("HomeFreeform", "Failed to run root LMOFreeform broadcast", it)
+        }
+    }
+    return true
+}
 
 internal fun launchLmoFreeform(
     context: Context,
@@ -96,19 +134,27 @@ internal fun launchLmoFreeform(
     userId: Int = 0,
     taskId: Int = -1,
 ): Boolean {
-    if (!hasLmoFreeform(context)) return false
-    val intent = Intent(LMO_FREEFORM_ACTION)
-        .setPackage(LMO_FREEFORM_PACKAGE)
-        .putExtra("packageName", packageName)
-        .putExtra("activityName", activityName)
-        .putExtra("userId", userId)
-        .putExtra("taskId", taskId)
-    return runCatching {
-        context.sendBroadcast(intent)
-        true
-    }.onFailure {
-        Log.w("HomeFreeform", "Failed to launch LMOFreeform", it)
-    }.getOrDefault(false)
+    if (!hasLmoFreeformPackage(context)) return false
+    val mode = context.home.state.value?.get(Preference.FREEFORM_MODE) ?: "lmo"
+    if (mode == "lmo_root") {
+        return launchLmoFreeformRoot(context, packageName, activityName, userId, taskId)
+    }
+    if (context.checkSelfPermission(LMO_FREEFORM_PERMISSION) == PackageManager.PERMISSION_GRANTED) {
+        val intent = Intent(LMO_FREEFORM_ACTION)
+            .setPackage(LMO_FREEFORM_PACKAGE)
+            .putExtra("packageName", packageName)
+            .putExtra("activityName", activityName)
+            .putExtra("userId", userId)
+            .putExtra("taskId", taskId)
+        val sent = runCatching {
+            context.sendBroadcast(intent)
+            true
+        }.onFailure {
+            Log.w("HomeFreeform", "Failed to launch LMOFreeform", it)
+        }.getOrDefault(false)
+        if (sent) return true
+    }
+    return launchLmoFreeformRoot(context, packageName, activityName, userId, taskId)
 }
 
 internal fun supportsFreeform(context: Context, pkg: String): Boolean {
