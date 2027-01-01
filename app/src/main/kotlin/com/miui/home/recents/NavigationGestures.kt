@@ -227,7 +227,7 @@ internal fun edgeStubLayout(
 // The native input dispatcher retains this region after the previous Home process has exited.
 // While a delay region is active, MiInputDispatcher holds DOWN in the bottom strip until the
 // swipe-up monitor either pilfers the gesture or calls requestRedirect(eventId) to penetrate it.
-private object GestureDelayRegion {
+internal object GestureDelayRegion {
     private val manager by lazy {
         runCatching { Class.forName("miui.hardware.input.MiuiInputManager").getMethod("getInstance").invoke(null) }.getOrNull()
     }
@@ -308,6 +308,7 @@ class NavigationGestures(
     private var leftStub: View? = null
     private var rightStub: View? = null
     private var bottomFallback: View? = null
+    private val handle = NavigationHandle(service, window)
     private var lastStubLayout: EdgeStubLayout? = null
     private val edgeStubsAttached get() = leftStub != null || rightStub != null
     private val hasEdgeHold get() = shortcuts.options.value.selected(NavTrigger.EDGE_HOLD) != null
@@ -597,13 +598,19 @@ class NavigationGestures(
                 }
             }
             launch {
+                service.home.systemUiFlags.map(::navigationHandleVisible).distinctUntilChanged().collect {
+                    handle.update(shortcuts.options.value.hidden, flags)
+                }
+            }
+            launch {
                 service.home.coveringWindows.map { it.isNotEmpty() }.distinctUntilChanged().collect {
                     syncEdgeStubVisibility()
                 }
             }
             launch {
-                shortcuts.options.map { it.hidden }.distinctUntilChanged().collect {
+                shortcuts.options.map { it.hidden }.distinctUntilChanged().collect { hidden ->
                     syncDelayRegion(shadeVisible)
+                    if (gestureNavigation) handle.attach(hidden, flags)
                 }
             }
             launch {
@@ -633,6 +640,7 @@ class NavigationGestures(
         displayRotation = displays?.getDisplay(Display.DEFAULT_DISPLAY)?.rotation ?: Surface.ROTATION_0
         if (monitor != null) syncDelayRegion(shadeVisible)
         if (edgeStubsAttached) syncEdgeStubs()
+        if (gestureNavigation) handle.attach(shortcuts.options.value.hidden, flags)
     }
 
     private fun syncDelayRegion(expanded: Boolean) {
@@ -726,6 +734,7 @@ class NavigationGestures(
         releaseEdgeStubs()
         bottomFallback?.let { if (it.parent != null) window.removeViewImmediate(it) }
         bottomFallback = null
+        handle.detach()
     }
 
     private fun dispose(target: Any) {
