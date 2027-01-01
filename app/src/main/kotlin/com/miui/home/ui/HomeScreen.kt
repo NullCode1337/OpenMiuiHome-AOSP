@@ -1074,7 +1074,7 @@ private fun WorkspaceSurface(
                 val progress = if (search) 1f else ui.drawerProgress
                 alpha = if (progress > 0f) 1f else 0f
                 translationY = (1f - progress) * size.height
-                setHomeBlur(19f * menuBlur)
+                setHomeBlur(if (search && ui.menuAnchor == null) 0f else 19f * menuBlur)
             }) {
                 AppDrawer(ui, state, catalog, search, drawerFilter)
             }
