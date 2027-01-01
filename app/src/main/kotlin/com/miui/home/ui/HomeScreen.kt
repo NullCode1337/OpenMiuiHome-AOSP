@@ -399,6 +399,9 @@ private fun WorkspaceSurface(
         if (ui.draggingId != null) MotionScene.DragStart.start().use { withFrameNanos { } }
     }
     val backgroundBlur = { maxOf(layer.blur, overviewProgress.coerceIn(0f, 1f)) }
+    // Without the HyperOS scene blur this is a full-screen filter with a new radius on every
+    // frame. App transitions only dim the workspace; overview keeps its blurred backdrop.
+    val filterBlur = { overviewProgress.coerceIn(0f, 1f) }
     val navOptions by ui.home.navigationActions.options.collectAsStateWithLifecycle()
     val overviewDock = metrics.tablet && (state.laptop || !navOptions.buttons)
     if (metrics.tablet && metrics.ios) SideEffect {
@@ -738,7 +741,7 @@ private fun WorkspaceSurface(
             metrics.ios -> iosBackdropRadius()
             // Live full-screen BackgroundBlurDrawable exceeds the 120 Hz GPU budget during gestures.
             wallpaperLayer == null || ui.home.wallpaperMotion.scrolling -> 0f
-            else -> 42f * backgroundBlur()
+            else -> 42f * filterBlur()
         }
         val requested = maxOf(overlayBlur, transition)
         // At rest the wallpaper service already renders its own effect.
@@ -861,7 +864,7 @@ private fun WorkspaceSurface(
     Box(Modifier.fillMaxSize().then(gestures).then(handoff).then(homeSlice).then(switcherFilter).graphicsLayer {
         if (!metrics.ios) {
             val progress = if (sceneBlur) 0f else backgroundBlur()
-            setHomeBlur(12f * progress)
+            setHomeBlur(if (sceneBlur) 0f else 12f * filterBlur())
             alpha = (1f - .55f * progress) * (activity.userPresent?.opacity ?: 1f)
         }
         scaleX = if (fixedBackdrop) 1f else sceneScale()
