@@ -33,6 +33,7 @@ import com.miui.home.ui.CornerResize
 import com.miui.home.ui.EditZoom
 import com.miui.home.ui.dampedPinchScale
 import com.miui.home.ui.editProjection
+import com.miui.home.ui.quantizeHomeBlurPx
 import com.miui.home.ui.FolderLayout
 import com.miui.home.ui.FolderMotion
 import com.miui.home.ui.Geometry
@@ -2043,5 +2044,22 @@ class WorkspaceTest {
         assertEquals(com.miui.home.recents.NavigationActions.INTENT_BALL_CANCEL to s3, state.end(isUp = true))
         val s4 = state.begin(0f, 1500f, 320f, 1500f, sessionId = "sess-4")
         assertEquals(com.miui.home.recents.NavigationActions.INTENT_BALL_CANCEL to s4, state.end(isUp = false))
+    }
+
+    @Test
+    fun homeBlurQuantizationPreservesSubtleDetailAndCoarsensLargeRadii() {
+        assertEquals(0, quantizeHomeBlurPx(-3))
+        assertEquals(0, quantizeHomeBlurPx(0))
+        assertEquals(1, quantizeHomeBlurPx(1))
+        assertEquals(15, quantizeHomeBlurPx(15))
+        assertEquals(16, quantizeHomeBlurPx(16))
+        assertEquals(18, quantizeHomeBlurPx(17))
+        assertEquals(18, quantizeHomeBlurPx(18))
+        assertEquals(46, quantizeHomeBlurPx(46))
+        assertEquals(48, quantizeHomeBlurPx(47))
+        assertEquals(48, quantizeHomeBlurPx(48))
+        assertEquals(48, quantizeHomeBlurPx(49))
+        assertEquals(52, quantizeHomeBlurPx(50))
+        assertEquals(132, quantizeHomeBlurPx(132))
     }
 }

@@ -426,9 +426,21 @@ fun Glass(
     }
 }
 
-private val effects = android.util.LruCache<Int, androidx.compose.ui.graphics.RenderEffect>(192)
+private val effects = android.util.LruCache<Int, androidx.compose.ui.graphics.RenderEffect>(256)
+private val homeBlurEffects = android.util.LruCache<Int, androidx.compose.ui.graphics.RenderEffect>(96)
 
-internal fun blurEffect(radius: Int) = blurEffect(radius.toFloat())
+internal fun quantizeHomeBlurPx(rawPx: Int): Int = when {
+    rawPx < 1 -> 0
+    rawPx < 16 -> rawPx
+    rawPx < 48 -> ((rawPx + 1) / 2) * 2
+    else -> ((rawPx + 2) / 4) * 4
+}
+
+internal fun blurEffect(radius: Int): androidx.compose.ui.graphics.RenderEffect {
+    val key = radius.coerceAtLeast(1)
+    return homeBlurEffects[key] ?: RenderEffect.createBlurEffect(key.toFloat(), key.toFloat(), Shader.TileMode.CLAMP)
+        .asComposeRenderEffect().also { homeBlurEffects.put(key, it) }
+}
 
 internal fun blurEffect(radius: Float): androidx.compose.ui.graphics.RenderEffect {
     // Keep sub-pixel steps on downsampled scenes. A whole texel can cover four screen pixels.
@@ -438,7 +450,7 @@ internal fun blurEffect(radius: Float): androidx.compose.ui.graphics.RenderEffec
 }
 
 internal fun androidx.compose.ui.graphics.GraphicsLayerScope.setHomeBlur(radiusDp: Float) {
-    val radius = (radiusDp * density).roundToInt()
+    val radius = quantizeHomeBlurPx((radiusDp * density).roundToInt())
     renderEffect = if (radius < 1) null else blurEffect(radius)
 }
 

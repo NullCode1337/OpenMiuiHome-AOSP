@@ -316,7 +316,7 @@ private fun WorkspaceSurface(
         menuOpen -> .4f
         else -> .45f
     } * state.durationScale
-    val menuBlur by animateFloatAsState(if (menuOpen) 1f else 0f,
+    val menuBlur = animateFloatAsState(if (menuOpen) 1f else 0f,
         spring(.95f, 39.47842f / (response * response)), label = "Shortcut blur")
     val layer = activity.home.transitions.motion
     val overview = activity.home.overviewMotion
@@ -330,7 +330,7 @@ private fun WorkspaceSurface(
         else -> IOS_DECK_HOME_RESPONSE
     }
     val overviewSpeed = state.durationScale.coerceAtLeast(.01f)
-    val entered by animateFloatAsState(if (overview.inline) 1f else 0f, when {
+    val entered = animateFloatAsState(if (overview.inline) 1f else 0f, when {
         drag != null || retireDeck -> androidx.compose.animation.core.snap()
         metrics.ios -> spring(1f, 39.47842f / (entryResponse * entryResponse), .0005f)
         else -> spring(
@@ -369,7 +369,7 @@ private fun WorkspaceSurface(
         val weight = switcherWeight(deckBlur?.value ?: 0f)
         IOS_HOME_BLUR_RADIUS_DP * (IOS_SWITCHER_BLUR_WEIGHT * weight + layer.blur * (1f - weight))
     }
-    val overviewProgress by remember(overview, metrics.ios) {
+    val overviewProgress = remember(overview, metrics.ios, entered) {
         derivedStateOf {
             val active = overview.drag
             when {
@@ -379,12 +379,12 @@ private fun WorkspaceSurface(
                     maxOf(overview.homePull, active.settling.coerceIn(0f, 1f))
                 overview.inline && active != null ->
                     maxOf(active.settling.coerceIn(0f, 1f), active.neighborOpacity * .74f)
-                else -> maxOf(entered, overview.homePull)
+                else -> maxOf(entered.value, overview.homePull)
             }
         }
     }
-    val showTasks by remember(overview, metrics.ios) {
-        derivedStateOf { overview.inline || overview.drag != null || overviewProgress > .003f }
+    val showTasks by remember(overview, metrics.ios, overviewProgress) {
+        derivedStateOf { overview.inline || overview.drag != null || overviewProgress.value > .003f }
     }
     if (showTasks && !overview.inline && overview.exitingToHome) {
         DisposableEffect(overview) {
@@ -398,10 +398,10 @@ private fun WorkspaceSurface(
     LaunchedEffect(ui.draggingId) {
         if (ui.draggingId != null) MotionScene.DragStart.start().use { withFrameNanos { } }
     }
-    val backgroundBlur = { maxOf(layer.blur, overviewProgress.coerceIn(0f, 1f)) }
+    val backgroundBlur = { maxOf(layer.blur, overviewProgress.value.coerceIn(0f, 1f)) }
     // Without the HyperOS scene blur this is a full-screen filter with a new radius on every
     // frame. App transitions only dim the workspace; overview keeps its blurred backdrop.
-    val filterBlur = { overviewProgress.coerceIn(0f, 1f) }
+    val filterBlur = { overviewProgress.value.coerceIn(0f, 1f) }
     val navOptions by ui.home.navigationActions.options.collectAsStateWithLifecycle()
     val overviewDock = metrics.tablet && (state.laptop || !navOptions.buttons)
     if (metrics.tablet && metrics.ios) SideEffect {
@@ -415,9 +415,9 @@ private fun WorkspaceSurface(
     val stackBlur = { stackPanel?.frame?.background ?: 0f }
     val stackRadius = if (metrics.tablet) 9f else 30f
     val automatic = state.laptop || state.get(Preference.DRAWER_COLOR) == "system"
-    val menuEffect = { maxOf(menuBlur, if (automatic) ui.drawerProgress else 0f).coerceIn(0f, 1f) }
+    val menuEffect = { maxOf(menuBlur.value, if (automatic) ui.drawerProgress else 0f).coerceIn(0f, 1f) }
     val foregroundBlur = { maxOf(folderMotion.backdrop, menuEffect(), spotlight?.blur ?: 0f) }
-    val blur by remember(layer, ui, automatic) {
+    val blur by remember(layer, ui, automatic, folderMotion, menuBlur, overviewProgress) {
         derivedStateOf { foregroundBlur() > .002f || backgroundBlur() > .002f }
     }
     LaunchedEffect(ui.panel, ui.drawerTracking, ui.drawerRelease) {
@@ -613,14 +613,14 @@ private fun WorkspaceSurface(
     }
     LaunchedEffect(folder, ui.folderId) { if (folder == null) ui.folderId = null }
     LaunchedEffect(state.locked) { if (state.locked && ui.editing) ui.homePressed() }
-    val libraryPageProgress by remember(pager, hasAppLibrary, appLibraryPage) {
+    val libraryPageProgress = remember(pager, hasAppLibrary, appLibraryPage) {
         derivedStateOf {
             if (!hasAppLibrary) 0f
             else (pager.currentPage + pager.currentPageOffsetFraction - (appLibraryPage - 1)).coerceIn(0f, 1f)
         }
     }
-    val libraryProgress by remember(pager, hasAppLibrary, appLibraryPage, modalLibrary) {
-        derivedStateOf { maxOf(libraryPageProgress, modalLibrary?.background ?: 0f) }
+    val libraryProgress = remember(pager, hasAppLibrary, appLibraryPage, modalLibrary, libraryPageProgress) {
+        derivedStateOf { maxOf(libraryPageProgress.value, modalLibrary?.background ?: 0f) }
     }
     val showDock by remember(pager, offset, hasAppLibrary, appLibraryPage) {
         derivedStateOf {
@@ -733,9 +733,9 @@ private fun WorkspaceSurface(
     val wallpaperRadius = {
         val menu = if (ui.menuAnchor != null) (if (metrics.ios) 0f else 18f) else 46f
         val folderBlur = (if (metrics.ios) 9f else 60f) * folderFallback()
-        val menuProgress = if (drawerFilter) menuBlur else menuEffect()
+        val menuProgress = if (drawerFilter) menuBlur.value else menuEffect()
         val overlayBlur = maxOf(folderBlur, (if (metrics.ios) stackRadius else 60f) * stackBlur(), menu * menuProgress,
-            30f * libraryProgress, 30f * (spotlight?.blur ?: 0f))
+            30f * libraryProgress.value, 30f * (spotlight?.blur ?: 0f))
         val transition = when {
             sceneBlur -> 0f
             metrics.ios -> iosBackdropRadius()
@@ -765,7 +765,7 @@ private fun WorkspaceSurface(
             // Sample one opaque, already zoomed wallpaper. Mixing two different crop rectangles
             // during the first few blur frames gives high-contrast edges a second outline.
             Spacer(Modifier.fillMaxSize().iosWallpaperBlur(iosWallpaper, covered, wallpaperRadius) {
-                1f + .05f * maxOf(libraryProgress, spotlight?.blur ?: 0f)
+                1f + .05f * maxOf(libraryProgress.value, spotlight?.blur ?: 0f)
             })
         } else if (wallpaperLayer != null && !ui.home.wallpaperMotion.scrolling) {
             WallpaperSample(wallpaperLayer, wallpaperRadius, { ui.home.wallpaperMotion.pivotY }) {
@@ -779,7 +779,7 @@ private fun WorkspaceSurface(
         Box(Modifier.fillMaxSize().graphicsLayer {}.then(filteredWallpaper.capture)) {
             wallpaperEffect()
             Spacer(Modifier.fillMaxSize().drawBehind {
-                val shade = .25f * libraryProgress * (1f - overviewProgress.coerceIn(0f, 1f))
+                val shade = .25f * libraryProgress.value * (1f - overviewProgress.value.coerceIn(0f, 1f))
                 if (shade > 0f) drawRect(Color.Black.copy(alpha = shade))
             })
         }
@@ -840,7 +840,7 @@ private fun WorkspaceSurface(
     ) else Modifier
     val sceneScale = {
         if (deckScale != null) minOf(layer.scale, deckScale.value)
-        else minOf(layer.scale, overview.homeScale, 1f - .05f * overviewProgress.coerceIn(0f, 1f))
+        else minOf(layer.scale, overview.homeScale, 1f - .05f * overviewProgress.value.coerceIn(0f, 1f))
     }
     // A folder samples the desktop behind it. Keep its filter in window
     // coordinates and transform the two content layers independently.
@@ -978,8 +978,8 @@ private fun WorkspaceSurface(
                     val visible = if (metrics.ios) 1f else 1f - leading
                     alpha = if (metrics.tablet && !metrics.laptop) visible * (1f - folderMotion.backdrop) else visible
                     if (metrics.ios) {
-                        if (metrics.tablet) alpha *= 1f - libraryPageProgress
-                        else translationX = direction * size.width * (leading - libraryProgress)
+                        if (metrics.tablet) alpha *= 1f - libraryPageProgress.value
+                        else translationX = direction * size.width * (leading - libraryProgress.value)
                         translationY = activity.userPresent?.dockOffset ?: 0f
                     }
                 }) {
@@ -1017,7 +1017,7 @@ private fun WorkspaceSurface(
             } else if (!metrics.ios) FolderShade(folderMotion)
             key(showingFolder.id) {
                 Box(Modifier.fillMaxSize().graphicsLayer {
-                    setHomeBlur(if (metrics.ios && ui.menuAnchor != null) 0f else 19f * menuBlur)
+                    setHomeBlur(if (metrics.ios && ui.menuAnchor != null) 0f else 19f * menuBlur.value)
                     scaleX = zoom.scale * sceneScale()
                     scaleY = scaleX
                 }) {
@@ -1074,7 +1074,7 @@ private fun WorkspaceSurface(
                 val progress = if (search) 1f else ui.drawerProgress
                 alpha = if (progress > 0f) 1f else 0f
                 translationY = (1f - progress) * size.height
-                setHomeBlur(if (search && ui.menuAnchor == null) 0f else 19f * menuBlur)
+                setHomeBlur(if (search && ui.menuAnchor == null) 0f else 19f * menuBlur.value)
             }) {
                 AppDrawer(ui, state, catalog, search, drawerFilter)
             }
@@ -1115,7 +1115,7 @@ private fun WorkspaceSurface(
             val shade = if (deckOpacity != null) {
                 val weight = switcherWeight(deckOpacity.value)
                 IOS_SWITCHER_DIMMING_ALPHA * weight + .5f * layer.blur * (1f - weight)
-            } else .18f * layer.blur * (1f - overviewProgress.coerceIn(0f, 1f))
+            } else .18f * layer.blur * (1f - overviewProgress.value.coerceIn(0f, 1f))
             if (shade > 0f) drawRect(Color.Black.copy(alpha = shade.coerceIn(0f, 1f)))
         })
         layer.IconOverlay(catalog, iconSize)
@@ -1124,12 +1124,12 @@ private fun WorkspaceSurface(
                 activity.search.takeIf { it.active } ?: overlay?.takeIf { it.active }
             }
             val cards: @Composable () -> Unit = {
-                activity.Overview(state, 0, drag, { overviewProgress }, sceneBlur) { overview.close() }
+                activity.Overview(state, 0, drag, { overviewProgress.value }, sceneBlur) { overview.close() }
             }
             if (pane == null) cards()
-            else OverlayOverview(pane, overview, { overviewProgress }, cards)
+            else OverlayOverview(pane, overview, { overviewProgress.value }, cards)
             if (overviewDock && !externalDock && overview.inline) {
-                Box(Modifier.fillMaxSize().graphicsLayer { alpha = overviewProgress.coerceIn(0f, 1f) }) {
+                Box(Modifier.fillMaxSize().graphicsLayer { alpha = overviewProgress.value.coerceIn(0f, 1f) }) {
                     Hotseat(ui, state, catalog, metrics, null)
                 }
             }

@@ -580,6 +580,24 @@ class HomeMotion(private val app: com.miui.home.HomeApplication? = null) {
         val shader = remember(image) { iconShader(image) }
         val paint = remember(shader) { Paint(Paint.ANTI_ALIAS_FLAG).also { it.shader = shader } }
         val matrix = remember { Matrix() }
+        val maskCache = remember {
+            object {
+                var width = Float.NaN
+                var height = Float.NaN
+                var radius = Float.NaN
+                var path: android.graphics.Path? = null
+                fun get(w: Float, h: Float, r: Float): android.graphics.Path {
+                    val cached = path
+                    if (cached != null && width == w && height == h && radius == r) return cached
+                    val next = continuousPath(Size(w, h), r).asAndroidPath()
+                    width = w
+                    height = h
+                    radius = r
+                    path = next
+                    return next
+                }
+            }
+        }
         Box(Modifier.fillMaxSize(), contentAlignment = AbsoluteAlignment.TopLeft) {
             Canvas(Modifier.size(size).graphicsLayer {
                 val pose = layer.pose
@@ -597,19 +615,18 @@ class HomeMotion(private val app: com.miui.home.HomeApplication? = null) {
             }) {
                 val pose = layer.pose
                 if (pose != null && pose.alpha < .45f && pose.width >= 1f && pose.height >= 1f) {
-                    val bounds = Size(pose.width, pose.height)
-                    val mask = continuousPath(bounds, pose.radius)
+                    val mask = maskCache.get(pose.width, pose.height, pose.radius)
                     // Widgets cover their frame. App icons keep the full width and extend below.
-                    val fitWidth = bounds.width / image.width
-                    val factor = if (widget) maxOf(fitWidth, bounds.height / image.height) else fitWidth
+                    val fitWidth = pose.width / image.width
+                    val factor = if (widget) maxOf(fitWidth, pose.height / image.height) else fitWidth
                     matrix.setScale(factor, factor)
                     if (widget) matrix.postTranslate(
-                        (bounds.width - image.width * factor) * .5f,
-                        (bounds.height - image.height * factor) * .5f,
+                        (pose.width - image.width * factor) * .5f,
+                        (pose.height - image.height * factor) * .5f,
                     )
                     shader.setLocalMatrix(matrix)
-                    scale(this.size.width / bounds.width, this.size.height / bounds.height, Offset.Zero) {
-                        drawIntoCanvas { it.nativeCanvas.drawPath(mask.asAndroidPath(), paint) }
+                    scale(this.size.width / pose.width, this.size.height / pose.height, Offset.Zero) {
+                        drawIntoCanvas { it.nativeCanvas.drawPath(mask, paint) }
                     }
                 }
             }

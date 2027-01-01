@@ -187,9 +187,18 @@ private fun DrawerContent(ui: Interactions, state: HomeState, catalog: Catalog, 
         (sequenceOf(state.workspace) + state.savedLayouts.values.asSequence()).flatMap { it.items.asSequence() }
             .filter { it.isNewInstall }.mapNotNull { it.appKey() }.toSet()
     }
-    val suggested = remember(apps, columns, visible) {
-        val frequencies = ui.home.getSharedPreferences("app_usage", 0).all
-        apps.sortedByDescending { (frequencies[it.key.key] as? Long) ?: 0L }.take(columns * 2)
+    var suggested by remember { mutableStateOf<List<AppEntry>>(emptyList()) }
+    var suggestedApps by remember { mutableStateOf<List<AppEntry>?>(null) }
+    var suggestedColumns by remember { mutableIntStateOf(0) }
+    LaunchedEffect(apps, columns, visible) {
+        if (!visible && suggestedApps === apps && suggestedColumns == columns) return@LaunchedEffect
+        val sorted = withContext(Dispatchers.Default) {
+            val frequencies = ui.home.getSharedPreferences("app_usage", 0).all
+            apps.sortedByDescending { (frequencies[it.key.key] as? Long) ?: 0L }.take(columns * 2)
+        }
+        suggested = sorted
+        suggestedApps = apps
+        suggestedColumns = columns
     }
     fun launch(entry: AppEntry, bounds: android.graphics.Rect?) {
         ui.activity.launch(entry.item(), bounds)
@@ -231,17 +240,20 @@ private fun DrawerContent(ui: Interactions, state: HomeState, catalog: Catalog, 
             if (searching) {
                 SideEffect { ui.drawerScrolled = { true } }
                 val results = if (query.isEmpty()) suggested else filtered
+                val filteredPins = remember(pins, query) {
+                    if (query.isEmpty()) emptyList()
+                    else pins.filter { it.title.contains(query, true) || it.pkg.contains(query, true) }
+                }
                 LazyVerticalGrid(GridCells.Fixed(columns), state = grid,
                     modifier = Modifier.fillMaxSize().systemBarsPadding().windowInsetsPadding(searchInsets).padding(bottom = 74.dp)
                         .drawerFade(grid, fadeEnd = true),
                     contentPadding = PaddingValues(start = horizontal, end = horizontal, top = 58.dp, bottom = 12.dp),
                     verticalArrangement = if (query.isEmpty()) Arrangement.Bottom else Arrangement.spacedBy(10.dp)) {
-                    items(results, key = { it.key.key }) { tile(it) }
+                    items(results, key = { it.key.key }, contentType = { "app" }) { tile(it) }
                     if (query.isNotEmpty()) {
-                        items(pins.filter { it.title.contains(query, true) || it.pkg.contains(query, true) },
-                            key = { it.marker }) { PhonePinTile(ui, it, ink) }
+                        items(filteredPins, key = { it.marker }, contentType = { "pin" }) { PhonePinTile(ui, it, ink) }
                     }
-                    if (query.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
+                    if (query.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }, contentType = "market") {
                         Text(stringResource(R.string.drawer_market), Modifier.fillMaxWidth().clickable {
                             val request = Uri.Builder().scheme("market").authority("search")
                                 .appendQueryParameter("q", query).build()
@@ -272,18 +284,18 @@ private fun DrawerContent(ui: Interactions, state: HomeState, catalog: Catalog, 
                                 bottom = barHeight + 20.dp + bottomInset),
                             verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             if (tips.isNotEmpty()) {
-                                items(tips, key = { "tip:${it.key.key}" }) { tile(it) }
-                                item(span = { GridItemSpan(maxLineSpan) }) {
+                                items(tips, key = { "tip:${it.key.key}" }, contentType = { "app" }) { tile(it) }
+                                item(span = { GridItemSpan(maxLineSpan) }, contentType = "divider") {
                                     Box(Modifier.fillMaxWidth().height(4.dp).offset(y = (-5).dp).padding(horizontal = 16.dp)) {
                                         Spacer(Modifier.fillMaxWidth().height(.5.dp).background(ink.copy(.14f)))
                                     }
                                 }
                             }
-                            items(content, key = { it.key.key }) { tile(it) }
+                            items(content, key = { it.key.key }, contentType = { "app" }) { tile(it) }
                             if (group == null && selectedColor == 0) {
-                                items(pins, key = { it.marker }) { PhonePinTile(ui, it, ink) }
+                                items(pins, key = { it.marker }, contentType = { "pin" }) { PhonePinTile(ui, it, ink) }
                             }
-                            if (group != null) item {
+                            if (group != null) item(contentType = "edit") {
                                 val size = (metrics.icon / metrics.unit).dp
                                 val artwork = if (light) "ic_edit_light_new.svg" else "ic_edit_dark_new.svg"
                                 Column(Modifier.fillMaxWidth().height(rowHeight).pressScale { editing = group }

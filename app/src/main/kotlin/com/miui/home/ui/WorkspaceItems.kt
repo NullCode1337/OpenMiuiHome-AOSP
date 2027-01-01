@@ -448,7 +448,7 @@ fun Hotseat(ui: Interactions, state: HomeState, catalog: Catalog, metrics: Geome
     val downloads by ui.home.downloads.collectAsStateWithLifecycle()
     dock.forEachIndexed { index, item ->
         key(item.id) {
-            val entry = catalog.resolve(item)
+            val entry = remember(catalog, item) { catalog.resolve(item) }
             val cx = metrics.dockX(index, dock.size)
             val size = metrics.dockIcon(dock.size)
             val rect = Rect(cx - size / 2, metrics.dockY - size / 2, cx + size / 2, metrics.dockY + size / 2)
@@ -515,7 +515,8 @@ fun Indicator(ui: Interactions, state: HomeState, metrics: Geometry, pager: Page
             ui.activity.userPresent?.project(this, UnlockProjection.INDICATOR)
         },
         contentAlignment = Alignment.Center) {
-        val drawerActive = ui.panel == Panel.SEARCH || ui.showingDrawer || ui.drawerProgress > 0f
+        val drawerVisible by remember(ui) { derivedStateOf { ui.drawerProgress > 0f } }
+        val drawerActive = ui.panel == Panel.SEARCH || ui.showingDrawer || drawerVisible
         if (metrics.capsule && !edit && reveal < .999f && !drawerActive) {
             Box(Modifier.graphicsLayer {
                 alpha = 1f - reveal
