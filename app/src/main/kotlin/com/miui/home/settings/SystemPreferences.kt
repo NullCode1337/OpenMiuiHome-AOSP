@@ -130,12 +130,19 @@ class SystemPreferences(private val app: HomeApplication) {
             }
             if (app.state.value == null) return
             if (key == SWITCH_PA_KEY) {
-                val enabled = when (Settings.System.getString(resolver, key)) {
+                val value = Settings.System.getString(resolver, key)
+                val enabled = when (value) {
                     PA_NONE -> false
                     PA_MIUI, PA_GOOGLE -> true
                     else -> return
                 }
-                app.set(Preference.ASSISTANT, enabled.toString())
+                app.edit { state ->
+                    state.copy(
+                        preferences = state.preferences +
+                            (Preference.ASSISTANT to enabled.toString()) +
+                            (Preference.ASSISTANT_PROVIDER to value),
+                    )
+                }
                 return
             }
             if (key !in keys) return
@@ -184,6 +191,9 @@ class SystemPreferences(private val app: HomeApplication) {
             ?: Settings.System.getString(resolver, "consistency_switch_personal_assistant")
         if (provider == PA_NONE) {
             preferences[Preference.ASSISTANT] = "false"
+        }
+        if (provider == PA_MIUI || provider == PA_GOOGLE || provider == PA_NONE) {
+            preferences.putIfAbsent(Preference.ASSISTANT_PROVIDER, provider)
         }
         if (tablet) {
             for (key in listOf(Preference.DOCK_ASSISTANT, Preference.DOCK_SEARCH)) {

@@ -504,8 +504,9 @@ private fun WorkspaceSurface(
         activity.assistantWidgets.editing = ui.editing
         if (activity.primary && page in space.screens) ui.home.activeScreen.value = page
     }
-    DisposableEffect(activity, assistant, metrics.ios, LocalWorkspaceMaterial.current) {
-        if (assistant) activity.assistant.bind(scrollBlur = !metrics.ios)
+    val assistantProvider = state.preferences[Preference.ASSISTANT_PROVIDER]
+    DisposableEffect(activity, assistant, assistantProvider, metrics.ios, LocalWorkspaceMaterial.current) {
+        if (assistant) activity.assistant.bind(scrollBlur = !metrics.ios, provider = assistantProvider)
         onDispose { activity.assistant.release() }
     }
     DisposableEffect(ui, activity) {

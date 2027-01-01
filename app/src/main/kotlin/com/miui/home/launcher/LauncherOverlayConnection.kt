@@ -23,7 +23,7 @@ internal abstract class LauncherOverlayConnection(
     private val packageName: String,
 ) : ServiceConnection {
     var ready by mutableStateOf(false)
-        private set
+        protected set
     protected var remote: ILauncherOverlay? = null
         private set
     @Volatile private var callback: Callback? = null
@@ -76,7 +76,7 @@ internal abstract class LauncherOverlayConnection(
     protected open fun onConnectionLost() = Unit
     protected open fun reconnect() { connect() }
 
-    fun multiWindow(enabled: Boolean, configuration: Configuration) {
+    open fun multiWindow(enabled: Boolean, configuration: Configuration) {
         send { onMultiWindowModeChanged(enabled, configuration) }
     }
 
@@ -124,7 +124,7 @@ internal abstract class LauncherOverlayConnection(
         reset()
     }
 
-    fun attach() {
+    open fun attach() {
         val client = callback ?: return
         if (!launcher.window.decorView.isAttachedToWindow) return
         send {
@@ -139,17 +139,17 @@ internal abstract class LauncherOverlayConnection(
         }
     }
 
-    fun state(flags: Int) {
+    open fun state(flags: Int) {
         activityState = flags
         send { setActivityState(flags) }
     }
 
-    fun setOverviewProgress(amount: Float) {
+    open fun setOverviewProgress(amount: Float) {
         val fraction = amount.coerceIn(0f, 1f)
         send { setAlphaAndScale(1f - fraction, 1f - .05f * fraction) }
     }
 
-    fun release() {
+    open fun release() {
         if (!bound) return
         bound = false
         send { windowDetached(launcher.isChangingConfigurations) }

@@ -19,6 +19,7 @@ object Preference {
     const val UP = "slide_up_gesture"
     const val DOWN = "pull_down_gesture"
     const val ASSISTANT = "personal_assistant"
+    const val ASSISTANT_PROVIDER = "personal_assistant_provider"
     const val SEARCH = "key_home_screen_search_bar"
     const val DOCK_ASSISTANT = "launcher_xiaoai_icon_status"
     const val DOCK_SEARCH = "launcher_search_icon_status"

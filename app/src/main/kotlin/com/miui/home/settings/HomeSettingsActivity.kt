@@ -36,6 +36,7 @@ import com.miui.home.model.withHiddenIcons
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.miui.home.model.DrawerCategory
+import com.miui.home.launcher.hasGoogleDiscover
 import com.miui.home.model.HomeState
 import com.miui.home.model.internationalBuild
 import com.miui.home.model.isLauncherTablet
@@ -309,10 +310,11 @@ abstract class SettingsScreen(private val titleId: Int) : ComponentActivity() {
                 val assistantOn = state.enabled(Preference.ASSISTANT)
                 PreferenceRow(stringResource(R.string.personal_assistant),
                     stringResource(if (assistantOn) R.string.on else R.string.off)) {
-                    val target = if (BuildConfig.FLAVOR == "system" && !internationalBuild) assistantSettings() else null
+                    val hasGoogle = hasGoogleDiscover()
+                    val target = if (BuildConfig.FLAVOR == "system" && !internationalBuild && !hasGoogle) assistantSettings() else null
                     when {
                         target != null -> launchSettings(target)
-                        BuildConfig.FLAVOR == "system" -> route(LauncherPersonalAssistantSettingActivity::class.java)
+                        BuildConfig.FLAVOR == "system" || hasGoogle -> route(LauncherPersonalAssistantSettingActivity::class.java)
                         else -> home.set(Preference.ASSISTANT, (!assistantOn).toString())
                     }
                 }
@@ -426,20 +428,17 @@ abstract class SettingsScreen(private val titleId: Int) : ComponentActivity() {
                 lifecycle.addObserver(observer)
                 onDispose { lifecycle.removeObserver(observer) }
             }
-            val hasGoogle = remember(revision) {
-                internationalBuild && runCatching {
-                    packageManager.getApplicationInfo("com.google.android.googlequicksearchbox", 0).enabled
-                }.getOrDefault(false)
-            }
-            val selected = remember(revision, state.enabled(Preference.ASSISTANT), hasGoogle) {
+            val hasGoogle = remember(revision) { hasGoogleDiscover() }
+            val savedProvider = state.preferences[Preference.ASSISTANT_PROVIDER]
+                ?: runCatching {
+                    Settings.System.getString(contentResolver, SWITCH_PA_KEY)
+                }.getOrNull()
+            val selected = remember(revision, state.enabled(Preference.ASSISTANT), savedProvider, hasGoogle) {
                 if (!state.enabled(Preference.ASSISTANT)) PA_NONE
                 else {
-                    val saved = runCatching {
-                        Settings.System.getString(contentResolver, SWITCH_PA_KEY)
-                    }.getOrNull()
                     when {
-                        saved == PA_NONE -> PA_NONE
-                        saved == PA_GOOGLE && hasGoogle -> PA_GOOGLE
+                        savedProvider == PA_NONE -> PA_NONE
+                        savedProvider == PA_GOOGLE && hasGoogle -> PA_GOOGLE
                         else -> PA_MIUI
                     }
                 }
@@ -448,9 +447,14 @@ abstract class SettingsScreen(private val titleId: Int) : ComponentActivity() {
                 val enabled = choice != PA_NONE
                 if (BuildConfig.FLAVOR == "system") {
                     runCatching { Settings.System.putString(contentResolver, SWITCH_PA_KEY, choice) }
-                        .onFailure { home.toast(R.string.save_failed) }
                 }
-                home.set(Preference.ASSISTANT, enabled.toString())
+                home.edit { current ->
+                    current.copy(
+                        preferences = current.preferences +
+                            (Preference.ASSISTANT to enabled.toString()) +
+                            (Preference.ASSISTANT_PROVIDER to choice),
+                    )
+                }
                 revision++
             }
             val options = buildList {
