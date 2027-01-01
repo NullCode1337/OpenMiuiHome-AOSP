@@ -222,12 +222,14 @@ class Geometry internal constructor(
 
     fun gridChoices(original: Grid): List<Grid> {
         val counts = if (size.width / density >= 600f) listOf(5, 6) else listOf(4, 5)
-        val choices = counts.map { columns ->
+        val choices = counts.flatMap { columns ->
             val cell = floor((size.width - side) / columns).coerceAtLeast(1f)
-            val rows = (usable / (cell * 1.086f)).toInt() - 1
-            Grid(columns, rows.coerceIn(4, 12))
+            val rows = ((usable / (cell * 1.086f)).toInt() - 1).coerceIn(4, 12)
+            // Square cells can leave room for one more row at the same icon size.
+            val compact = ((usable / cell).toInt() - 1).coerceIn(rows, rows + 1)
+            listOf(Grid(columns, rows), Grid(columns, compact))
         }
-        return (choices + original).distinct().sortedBy { it.columns }
+        return (choices + original).distinct().sortedWith(compareBy(Grid::columns, Grid::rows))
     }
 
     /** Match the widget's 1080-wide design before rounding either edge to a pixel. */
