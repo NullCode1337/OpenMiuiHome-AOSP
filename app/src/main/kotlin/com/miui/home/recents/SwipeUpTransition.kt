@@ -304,7 +304,7 @@ class SwipeUpTransition(private val service: Service, private val showOverview: 
         private var preCapturedTaskId = -1
         private var captureGeneration = 0
         @Volatile private var preCapturedBitmap: android.graphics.Bitmap? = null
-        private var rotatingIcon: IconSurface? = null
+        private var surfaceIcon: IconSurface? = null
         private val pendingIcons = mutableListOf<IconSurface>()
         private var parked = false
         private val animating get() = finishAnimation != null || flight?.running == true || genie?.running == true
@@ -1403,7 +1403,7 @@ class SwipeUpTransition(private val service: Service, private val showOverview: 
                         main.postDelayed({
                             if (finishAnimation === animation && destination == goal) complete(goal)
                         }, 150L)
-                    } else if (goal == Destination.HOME && rotatingIcon != null) {
+                    } else if (goal == Destination.HOME && surfaceIcon != null) {
                         finishReturn(syncWithWorkspace = true)
                     } else complete(goal)
                 }
@@ -1443,7 +1443,7 @@ class SwipeUpTransition(private val service: Service, private val showOverview: 
             val bounds = icon ?: return false
             val tx = transaction ?: return false
             if (rotation != null) {
-                if (rotatingIcon == null) rotatingIcon = IconSurface.create(app, pkg, home, bounds, tx, anchor)
+                if (surfaceIcon == null) surfaceIcon = IconSurface.create(app, pkg, home, bounds, tx, anchor)
                 return false
             }
             if (flight?.transferredImage != null) releaseFlight(tx)
@@ -1498,7 +1498,11 @@ class SwipeUpTransition(private val service: Service, private val showOverview: 
                 }
                 SurfaceAnimation.create(app, pkg, window, home, bounds, tx, anchor)
             } else SurfaceAnimation.create(app, pkg, window, home, bounds, tx, anchor)
-            if (animation == null) return false
+            if (animation == null) {
+                // Without compositor springs, the local driver places both layers itself.
+                if (surfaceIcon == null) surfaceIcon = IconSurface.create(app, pkg, home, bounds, tx, anchor)
+                return false
+            }
             flight = animation
             val item = anchor
             val id = taskId
@@ -1546,11 +1550,11 @@ class SwipeUpTransition(private val service: Service, private val showOverview: 
         }
 
         private fun detachFlight(tx: SurfaceControl.Transaction): List<IconSurface> = buildList {
-            rotatingIcon?.let {
+            surfaceIcon?.let {
                 it.detach(tx)
                 add(it)
             }
-            rotatingIcon = null
+            surfaceIcon = null
             genie?.release(tx)
             genie = null
             flight?.detach(tx)?.let(::add)
@@ -1558,8 +1562,8 @@ class SwipeUpTransition(private val service: Service, private val showOverview: 
         }
 
         private fun releaseFlight(tx: SurfaceControl.Transaction? = transaction) {
-            rotatingIcon?.release(tx)
-            rotatingIcon = null
+            surfaceIcon?.release(tx)
+            surfaceIcon = null
             genie?.let { mesh ->
                 if (tx != null) mesh.release(tx)
                 else SurfaceControl.Transaction().use { mesh.release(it); it.apply() }
@@ -1638,10 +1642,10 @@ class SwipeUpTransition(private val service: Service, private val showOverview: 
                             (destination == Destination.HOME || resuming || alpha < 1f)
                         val iconPose = if (animateIcon) rotation?.toHome(pose) ?: pose else pose
                         app.transitions.motion.window(motionKey, taskId, if (animateIcon) packageName else null, iconPose,
-                            blur, fromTask, surfaceIcon = flight != null || rotatingIcon != null, target = anchor)
+                            blur, fromTask, surfaceIcon = flight != null || this.surfaceIcon != null, target = anchor)
                     }
                 }
-                rotation?.let { rotatingIcon?.rotate(tx, pose, it) }
+                surfaceIcon?.follow(tx, pose, rotation)
                 val iconLayer = flight
                 if (iconLayer != null) iconLayer.drag(tx, pose)
                 val islandLayer = (exchange?.elementSurface ?: element)?.takeIf { it.isValid }

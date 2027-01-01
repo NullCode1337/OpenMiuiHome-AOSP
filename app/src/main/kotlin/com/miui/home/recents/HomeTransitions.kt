@@ -23,6 +23,7 @@ import android.os.SystemClock
 import android.os.Parcelable
 import android.util.Log
 import android.view.SurfaceControl
+import android.view.View
 import android.view.WindowManager
 import android.view.animation.LinearInterpolator
 import androidx.compose.ui.geometry.Offset
@@ -497,7 +498,7 @@ class HomeTransitions(private val app: HomeApplication) {
         private var desktop: Target? = null
         private var surface: WindowSurface? = null
         private var rotation: WindowRotation? = null
-        private var rotatingIcon: IconSurface? = null
+        private var surfaceIcon: IconSurface? = null
         private var transaction: SurfaceControl.Transaction? = null
         private var iconTarget: WindowPose? = null
         private var destinationIcon: IconTarget? = null
@@ -564,8 +565,8 @@ class HomeTransitions(private val app: HomeApplication) {
                 if (!opening && icon != null && statusTarget == null) iconTarget = finish
                 val area = RectF()
                 val visibleIcon = if (statusTarget == null && home != null && !fromTask && icon != null) pkg else null
-                if (turn != null && visibleIcon != null && home != null && icon != null) {
-                    rotatingIcon = IconSurface.create(app, visibleIcon, home.leash, icon, initial, anchor)
+                if (visibleIcon != null && home != null && icon != null) {
+                    surfaceIcon = IconSurface.create(app, visibleIcon, home.leash, icon, initial, anchor)
                 }
                 val status = statusTarget
                 if (status?.island == true) {
@@ -583,9 +584,9 @@ class HomeTransitions(private val app: HomeApplication) {
                     }
                     history.record(pose, shade)
                     status?.exchange?.sample(area, pose.radius, pose.alpha)
-                    if (turn != null) rotatingIcon?.rotate(frameTx, pose, turn)
+                    surfaceIcon?.follow(frameTx, pose, turn)
                     motion.window(this, taskId, visibleIcon, turn?.toHome(pose) ?: pose, shade, fromTask,
-                        surfaceIcon = rotatingIcon != null, target = anchor)
+                        surfaceIcon = this.surfaceIcon != null, target = anchor)
                     frameTx.apply()
                 }
                 animator.duration = (spring.duration * 1000f * speed).toLong()
@@ -597,7 +598,7 @@ class HomeTransitions(private val app: HomeApplication) {
                     }
                 }
                 animator.addListener(object : AnimatorListenerAdapter() {
-                    override fun onAnimationEnd(animation: Animator) = finish()
+                    override fun onAnimationEnd(animation: Animator) = settle()
                 })
                 val scenario = when {
                     !opening -> MotionScene.CloseToHome
@@ -624,6 +625,31 @@ class HomeTransitions(private val app: HomeApplication) {
             }.onFailure {
                 Log.w(TAG, "Cannot animate transition", it)
                 if (applied) finish() else applyInitialAndFinish(initial)
+            }
+        }
+
+        // Shell removes the Home leash, and the icon with it, when the transition finishes.
+        // Let the workspace draw its own icon first, or the icon blinks at the end of a return.
+        private fun settle() {
+            val icon = surfaceIcon
+            val view = app.launcherWindow?.get()?.decorView
+                ?.takeIf { it.isAttachedToWindow && it.windowVisibility == View.VISIBLE }
+            val root = view?.rootSurfaceControl
+            if (finished || opening || icon == null || root == null) return finish()
+            surfaceIcon = null
+            motion.finishReturn(this)
+            val done = Runnable {
+                icon.release(null)
+                finish()
+            }
+            SurfaceControl.Transaction().use { tx ->
+                icon.detach(tx)
+                tx.addTransactionCommittedListener(app.mainExecutor) {
+                    handler.removeCallbacks(done)
+                    done.run()
+                }
+                handler.postDelayed(done, 48L)
+                if (root.applyTransactionOnDraw(tx)) view.invalidate() else tx.apply()
             }
         }
 
@@ -689,8 +715,8 @@ class HomeTransitions(private val app: HomeApplication) {
             animator.removeAllListeners()
             animator.removeAllUpdateListeners()
             animator.cancel()
-            rotatingIcon?.release(transaction)
-            rotatingIcon = null
+            surfaceIcon?.release(transaction)
+            surfaceIcon = null
             if (opening && fromTask) app.overviewMotion.finishTaskLaunch(taskId)
             if (!retainIcon) motion.clear(this)
             app.systemUi.finishReturn(statusTarget)
