@@ -1170,6 +1170,7 @@ fun Modifier.homeGestures(
                 val canPullShade = vertical && state.activity.display?.displayId == android.view.Display.DEFAULT_DISPLAY &&
                     (state.launcherState.simple || state.launcherState.get(Preference.DOWN) == "notification_bar") &&
                     start.y < metrics.size.height - metrics.navigation
+                if (vertical && point.y < start.y && start.y > size.height - 80.dp.toPx()) return@awaitEachGesture
                 val canOpenDrawer = vertical && state.desktop == null &&
                     (state.launcherState.drawer || state.launcherState.laptop) && point.y < start.y
                 val swipe = if (canOpenDrawer) DrawerSwipe(start.y, down.uptimeMillis, state.drawerProgress, metrics) else null
