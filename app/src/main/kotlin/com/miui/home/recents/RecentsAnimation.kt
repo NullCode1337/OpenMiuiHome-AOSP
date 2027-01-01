@@ -293,6 +293,10 @@ internal class RecentsController(private val control: IBinder) {
     fun willFinishHome(home: Boolean) = if (Build.VERSION.SDK_INT < 36) frameworkCall("setWillFinishToHome", home)
         else send(WILL_FINISH_HOME) { writeBoolean(home) }
 
+    fun detachNavigationBarFromApp(home: Boolean) = if (Build.VERSION.SDK_INT < 36) {
+        frameworkCall("detachNavigationBarFromApp", home)
+    } else send(DETACH_NAV_BAR) { writeBoolean(home) }
+
     fun enableInput() = if (Build.VERSION.SDK_INT < 36) frameworkCall("setInputConsumerEnabled", true)
         else send(ENABLE_INPUT) { writeBoolean(true) }
 
@@ -362,6 +366,7 @@ internal class RecentsController(private val control: IBinder) {
         const val FINISH = 2
         const val ENABLE_INPUT = 3
         const val WILL_FINISH_HOME = 4
+        const val DETACH_NAV_BAR = 5
         const val FINISH_SPLIT = 7
         const val FINISH_WITH_MERGE_INFO = 9
     }

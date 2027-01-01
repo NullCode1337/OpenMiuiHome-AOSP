@@ -292,17 +292,16 @@ class HomeTransitions(private val app: HomeApplication) {
         val remote = type.getConstructor(Class.forName(REMOTE), String::class.java)
             .newInstance(binder, "MiuiHome") as Parcelable
         val swipe = gestures
-        if (Build.VERSION.SDK_INT >= 37 && swipe != null && endpoint.handoff == null) {
+        val hyper = hyperRemoteApi
+        if (Build.VERSION.SDK_INT >= 37 && hyper != null && swipe != null && endpoint.handoff == null) {
             // HyperOS can keep a launch under one recents controller through a
             // reverse swipe and subsequent launches. Other builds use the regular endpoint.
             val launch = endpoint.launch
             val token = SystemClock.elapsedRealtimeNanos()
             runCatching {
-                type.getMethod("setExitToHome", Boolean::class.javaPrimitiveType)
-                    .invoke(remote, launch == null && !endpoint.isIslandOpen)
-                type.getMethod("setHyperToken", Long::class.javaPrimitiveType).invoke(remote, token)
-                type.getMethod("setRecentRunner", IBinder::class.java)
-                    .invoke(remote, swipe.remoteRunner(launch, token, endpoint.isIslandOpen))
+                hyper.setExitToHome.invoke(remote, launch == null && !endpoint.isIslandOpen)
+                hyper.setHyperToken.invoke(remote, token)
+                hyper.setRecentRunner.invoke(remote, swipe.remoteRunner(launch, token, endpoint.isIslandOpen))
                 if (launch != null) {
                     launches[token] = launch
                     handler.postDelayed({ launches.remove(token) }, 2000L)
@@ -716,11 +715,27 @@ class HomeTransitions(private val app: HomeApplication) {
         }
     }
 
+    private class HyperRemoteApi(
+        val setExitToHome: java.lang.reflect.Method,
+        val setHyperToken: java.lang.reflect.Method,
+        val setRecentRunner: java.lang.reflect.Method,
+    )
+
     private companion object {
         const val TAG = "HomeTransitions"
         const val REMOTE = "android.window.IRemoteTransition"
         const val REGISTER = 2
         const val UNREGISTER = 3
         const val FLAG_IS_ELEMENT = Int.MIN_VALUE
+        val hyperRemoteApi by lazy {
+            if (Build.VERSION.SDK_INT < 37) null else runCatching {
+                val type = Class.forName("android.window.RemoteTransition")
+                HyperRemoteApi(
+                    setExitToHome = type.getMethod("setExitToHome", Boolean::class.javaPrimitiveType),
+                    setHyperToken = type.getMethod("setHyperToken", Long::class.javaPrimitiveType),
+                    setRecentRunner = type.getMethod("setRecentRunner", IBinder::class.java),
+                )
+            }.getOrNull()
+        }
     }
 }

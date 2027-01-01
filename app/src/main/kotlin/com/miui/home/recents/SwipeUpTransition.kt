@@ -851,6 +851,7 @@ class SwipeUpTransition(private val service: Service, private val showOverview: 
 
         fun finishSlide(toHome: Boolean) {
             if (released) return
+            if (!app.splitScreen.supportsDock) controller?.detachNavigationBarFromApp(toHome)
             controller?.finish(toHome)
             dispose()
         }
@@ -1232,6 +1233,7 @@ class SwipeUpTransition(private val service: Service, private val showOverview: 
             if (goal != Destination.APP) {
                 controller?.willFinishHome(true)
                 controller?.enableInput()
+                if (!app.splitScreen.supportsDock) controller?.detachNavigationBarFromApp(true)
             } else if (resuming) controller?.willFinishHome(false)
             app.wallpaperMotion.animateTo(when (goal) {
                 Destination.HOME -> WallpaperMotion.HOME

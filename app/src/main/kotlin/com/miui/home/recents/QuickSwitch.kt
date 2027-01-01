@@ -163,9 +163,10 @@ internal class QuickSwitch(private val service: Service, private val swipe: Swip
         val from = position
         val rate = app.state.value?.durationScale ?: 1f
         val motion = SpringMotion(.91, .32)
-        val animation = ValueAnimator.ofFloat(0f, .46f)
+        // SpringMotion(.91, .32) is >99.5% settled by 320 ms; launching earlier avoids dead pause.
+        val animation = ValueAnimator.ofFloat(0f, .32f)
         animator = animation
-        animation.duration = (460f * rate).toLong()
+        animation.duration = (320f * rate).toLong()
         animation.interpolator = LinearInterpolator()
         animation.addUpdateListener {
             position = if (it.animatedFraction >= 1f) end else motion.position(it.animatedValue as Float, from, end, speed)
