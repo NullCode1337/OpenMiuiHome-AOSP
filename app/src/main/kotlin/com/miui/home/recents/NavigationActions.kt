@@ -15,6 +15,7 @@ import com.miui.home.HomeApplication
 import com.miui.home.HomeHaptics
 import com.miui.home.R
 import com.miui.home.model.internationalBuild
+import com.miui.home.model.miuiBuild
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -83,10 +84,12 @@ class NavigationActions(private val app: HomeApplication) {
                 app.packageManager.getApplicationInfo(VOICE, PackageManager.GET_META_DATA)
                     .metaData?.getInt("ShortcutKeyWakeUpVersion") ?: 0
             }.getOrDefault(0)
+            // Xiaomi's assistant replaces this entry point only on Chinese HyperOS builds.
+            val circle = (internationalBuild || !miuiBuild) && supportsContextualSearch()
             val shortcuts = buildList {
                 if (dock != null) add(dock)
                 addAll(runCatching { readActions() }.getOrDefault(emptyList()))
-                if (internationalBuild && supportsContextualSearch()) {
+                if (circle) {
                     add(NavAction(CIRCLE, app.getString(R.string.nav_circle_search), NavTrigger.LONG_PRESS))
                 }
             }
@@ -94,7 +97,7 @@ class NavigationActions(private val app: HomeApplication) {
                 if (trigger == NavTrigger.EDGE_HOLD) {
                     Settings.Global.getString(resolver, trigger.key) ?: dock?.id.orEmpty()
                 } else Settings.Secure.getString(resolver, trigger.key)
-                    ?: trigger.defaultAction(internationalBuild, voiceVersion)
+                    ?: trigger.defaultAction(internationalBuild || circle, voiceVersion)
             }
             val width = Settings.Global.getFloat(resolver, "decoration_bottom_width", 0f)
                 .takeIf { it > 0 } ?: app.resources.displayMetrics.widthPixels * .33f

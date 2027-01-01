@@ -145,6 +145,8 @@ data class Catalog(
     }
 }
 
+internal val miuiBuild by lazy { runCatching { Class.forName("miui.os.Build") }.isSuccess }
+
 internal val internationalBuild by lazy {
     runCatching { Class.forName("miui.os.Build").getField("IS_INTERNATIONAL_BUILD").getBoolean(null) }
         .getOrDefault(false)
