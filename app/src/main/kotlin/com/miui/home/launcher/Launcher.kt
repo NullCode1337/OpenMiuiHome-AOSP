@@ -14,12 +14,14 @@ import android.content.res.Configuration
 import com.miui.home.model.Preference
 import com.miui.home.recents.freeformOptions
 import android.graphics.Rect
+import android.hardware.input.InputManager
 import android.os.Bundle
 import android.os.IBinder
 import android.os.PowerManager
 import android.os.SystemClock
 import androidx.lifecycle.lifecycleScope
 import android.view.Gravity
+import android.view.InputEvent
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.ViewConfiguration
@@ -510,13 +512,44 @@ open class Launcher : ComponentActivity() {
     }
 
     fun lockScreen() {
-        val power = getSystemService<PowerManager>()!!
-        if (checkSelfPermission("android.permission.DEVICE_POWER") == PackageManager.PERMISSION_GRANTED) {
-            val success = runCatching {
-                power.javaClass.getMethod("goToSleep", Long::class.javaPrimitiveType).invoke(power, SystemClock.uptimeMillis())
-            }.isSuccess
-            if (success) return
+        if (home.state.value?.get(Preference.DOUBLE_TAP_MODE) == "device_admin") {
+            lockScreenDeviceAdmin()
+            return
         }
+        if (!lockScreenPrivileged()) {
+            home.toast(R.string.double_tap_privileged_unavailable)
+        }
+    }
+
+    private fun lockScreenPrivileged(): Boolean {
+        if (checkSelfPermission("android.permission.DEVICE_POWER") == PackageManager.PERMISSION_GRANTED) {
+            val power = getSystemService<PowerManager>()!!
+            val success = runCatching {
+                power.javaClass.getMethod("goToSleep", Long::class.javaPrimitiveType)
+                    .invoke(power, SystemClock.uptimeMillis())
+            }.isSuccess
+            if (success) return true
+        }
+        if (home.systemUi.sleepScreen()) return true
+        if (checkSelfPermission("android.permission.INJECT_EVENTS") == PackageManager.PERMISSION_GRANTED) {
+            val injected = runCatching {
+                val input = getSystemService(InputManager::class.java) ?: return@runCatching false
+                val inject = input.javaClass.getMethod(
+                    "injectInputEvent",
+                    InputEvent::class.java,
+                    Int::class.javaPrimitiveType,
+                )
+                val now = SystemClock.uptimeMillis()
+                val down = KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_SLEEP, 0)
+                val up = KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_SLEEP, 0)
+                (inject.invoke(input, down, 0) as Boolean) && (inject.invoke(input, up, 0) as Boolean)
+            }.getOrDefault(false)
+            if (injected) return true
+        }
+        return false
+    }
+
+    private fun lockScreenDeviceAdmin() {
         val policy = getSystemService<DevicePolicyManager>()!!
         val admin = ComponentName(this, LockAdmin::class.java)
         if (policy.isAdminActive(admin)) policy.lockNow()

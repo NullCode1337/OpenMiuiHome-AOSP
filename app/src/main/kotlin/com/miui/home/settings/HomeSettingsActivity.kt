@@ -324,6 +324,9 @@ abstract class SettingsScreen(private val titleId: Int) : ComponentActivity() {
                 Choice(state, Preference.SPEED, R.string.speed)
             }
             ToggleSetting(state, Preference.DOUBLE_TAP, R.string.double_tap, singleLineMargin)
+            if (state.enabled(Preference.DOUBLE_TAP)) {
+                Choice(state, Preference.DOUBLE_TAP_MODE, R.string.double_tap_mode)
+            }
         }
         settingsCard(R.string.layout_title) {
             ToggleSetting(state, Preference.FILL, R.string.fill_gaps, singleLineMargin)

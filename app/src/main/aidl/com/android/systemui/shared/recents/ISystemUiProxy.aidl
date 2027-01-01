@@ -16,4 +16,5 @@ oneway interface ISystemUiProxy {
     void onKeyEventOnDisplay(int keyCode, int displayId) = 60;
     void onOverviewShownOnDisplay(int displayId) = 61;
     void onOverviewHiddenOnDisplay(int displayId) = 62;
+    void onSleepEvent(in MotionEvent event) = 66;
 }

@@ -142,6 +142,8 @@ fun settingLabel(key: String, value: String): String {
         "light" -> R.string.light
         "letters" -> R.string.drawer_letters
         "bar" -> R.string.drawer_bar
+        "privileged" -> R.string.double_tap_mode_privileged
+        "device_admin" -> R.string.double_tap_mode_device_admin
         else -> return value.replace('x', '×')
     }
     return stringResource(stringId)

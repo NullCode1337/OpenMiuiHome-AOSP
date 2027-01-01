@@ -130,6 +130,10 @@
     <string name="lunar_prefix">初十廿三</string>
     <string name="month">月</string>
     <string name="double_tap">Double tap an empty spot on the Home screen to turn off the screen</string>
+    <string name="double_tap_mode">Screen lock mode</string>
+    <string name="double_tap_mode_privileged">Privileged (keeps biometrics)</string>
+    <string name="double_tap_mode_device_admin">Device admin</string>
+    <string name="double_tap_privileged_unavailable">Privileged screen lock is unavailable</string>
     <string name="mode">Home screen</string>
     <string name="classic">Classic</string>
     <string name="drawer">With App drawer</string>

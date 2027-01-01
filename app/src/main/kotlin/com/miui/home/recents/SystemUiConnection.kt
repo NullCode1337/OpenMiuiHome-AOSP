@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.os.IBinder
 import android.os.Parcel
 import android.os.RemoteException
+import android.os.SystemClock
 import android.util.Log
 import android.view.Display
 import android.view.KeyEvent
@@ -209,6 +210,17 @@ class SystemUiConnection(private val app: HomeApplication) {
         island = null
         app.scope.launch(io) {
             callMiui(67) { writeString(target.packageName); writeInt(target.userId) }
+        }
+    }
+
+    fun sleepScreen(): Boolean {
+        if (!modern || remote == null) return false
+        val now = SystemClock.uptimeMillis()
+        val event = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, 0f, 0f, 0)
+        return try {
+            send { onSleepEvent(event) }
+        } finally {
+            event.recycle()
         }
     }
 
