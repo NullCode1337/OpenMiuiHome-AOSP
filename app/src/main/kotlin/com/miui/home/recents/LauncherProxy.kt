@@ -47,7 +47,11 @@ class LauncherProxy(
             21 -> delegate.onSystemBarAttributesChanged(data.readInt(), data.readInt())
             23 -> delegate.onNavButtonsDarkIntensityChanged(data.readFloat())
             24 -> delegate.onNavigationBarLumaSamplingEnabled(data.readInt(), data.readBoolean())
-            26 -> delegate.enterStageSplitFromRunningApp(data.readBoolean())
+            26 -> {
+                val displayId = if (Build.VERSION.SDK_INT >= 37) data.readInt() else 0
+                val leftOrTop = data.readBoolean()
+                if (displayId == 0) delegate.enterStageSplitFromRunningApp(leftOrTop)
+            }
             28 -> delegate.onTaskbarToggled()
             29 -> delegate.onAssistantOverrideInvoked(data.readInt())
             36 -> {
@@ -70,7 +74,7 @@ class LauncherProxy(
             105 -> app.systemUi.continueLaunch(data.readString(), data.readInt())
             // These are navigation bar rendering callbacks. SystemUI owns the
             // bar on phones and continues to animate it independently.
-            22, 30, 31, 32, 33, 34, 35 -> Unit
+            22, 30, 31, 32, 33, 34, 35, 40, 41, 42 -> Unit
             else -> return false
         }
         reply?.writeNoException()
