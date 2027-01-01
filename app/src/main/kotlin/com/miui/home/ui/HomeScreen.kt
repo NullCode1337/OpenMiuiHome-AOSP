@@ -735,6 +735,8 @@ private fun WorkspaceSurface(
         val transition = when {
             sceneBlur -> 0f
             metrics.ios -> iosBackdropRadius()
+            // Live full-screen BackgroundBlurDrawable exceeds the 120 Hz GPU budget during gestures.
+            wallpaperLayer == null || ui.home.wallpaperMotion.scrolling -> 0f
             else -> 42f * backgroundBlur()
         }
         val requested = maxOf(overlayBlur, transition)
@@ -858,7 +860,7 @@ private fun WorkspaceSurface(
     Box(Modifier.fillMaxSize().then(gestures).then(handoff).then(homeSlice).then(switcherFilter).graphicsLayer {
         if (!metrics.ios) {
             val progress = if (sceneBlur) 0f else backgroundBlur()
-            setHomeBlur(22f * progress)
+            setHomeBlur(12f * progress)
             alpha = (1f - .55f * progress) * (activity.userPresent?.opacity ?: 1f)
         }
         scaleX = if (fixedBackdrop) 1f else sceneScale()

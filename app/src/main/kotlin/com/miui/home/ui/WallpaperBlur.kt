@@ -66,8 +66,10 @@ private class WallpaperBlur(context: Context) : View(context) {
     }
 
     fun configure(blur: Int, corner: Float) {
-        if (radius == blur && this.corner == corner) return
-        radius = blur
+        // Avoid re-triggering SurfaceFlinger cross-window blur passes for sub-4px spring steps.
+        val next = if (blur <= 0) 0 else ((blur + 2) / 4) * 4
+        if (radius == next && this.corner == corner) return
+        radius = next
         this.corner = corner
         updateLayer()
     }
