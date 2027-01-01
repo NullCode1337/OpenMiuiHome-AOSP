@@ -412,12 +412,11 @@ internal class IconSurface private constructor(val icon: SurfaceControl, val ima
         geometry.place(tx, icon, pose, centered = widget)
     }
 
-    /** Move the icon in the transaction that moves the window, so neither can trail the other. */
-    fun follow(tx: SurfaceControl.Transaction, pose: WindowPose, turn: WindowRotation?) {
+    fun rotate(tx: SurfaceControl.Transaction, pose: WindowPose, turn: WindowRotation) {
         val visible = pose.alpha < .4f
         tx.setVisibility(icon, visible)
         if (!visible) return
-        val local = if (turn == null || turn.landscapeRoot) pose else turn.toHome(pose)
+        val local = if (turn.landscapeRoot) pose else turn.toHome(pose)
         place(tx, local.copy(alpha = 1f))
     }
 
