@@ -143,6 +143,7 @@ private fun DrawerContent(ui: Interactions, state: HomeState, catalog: Catalog, 
                 ui.drawerScrolled = { false }
                 ui.drawerMenu = null
                 ui.drawerEditing = false
+                ui.drawerSearching = false
             }
         }
     }
@@ -170,7 +171,10 @@ private fun DrawerContent(ui: Interactions, state: HomeState, catalog: Catalog, 
             reveal.animateTo(1f, tween((360 * state.durationScale).roundToInt(), easing = FastOutSlowInEasing))
         } else reveal.snapTo(1f)
     }
-    SideEffect { ui.drawerEditing = visible && (editing != null || searching) }
+    SideEffect {
+        ui.drawerEditing = visible && editing != null
+        ui.drawerSearching = visible && searching
+    }
     fun stopSearch() {
         focusManager.clearFocus()
         field.clearText()

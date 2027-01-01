@@ -162,6 +162,7 @@ class Interactions internal constructor(
     var drawerVelocity = 0f
     var drawerReleaseNanos: Long? = null
     var drawerEditing by mutableStateOf(false)
+    var drawerSearching by mutableStateOf(false)
     var drawerProgress by mutableFloatStateOf(0f)
     val showingDrawer by derivedStateOf { drawerProgress > 0f || panel == Panel.DRAWER }
     var drawerScrolled: () -> Boolean = { false }
@@ -346,6 +347,7 @@ class Interactions internal constructor(
         drawerVelocity = 0f
         drawerReleaseNanos = null
         drawerEditing = false
+        drawerSearching = false
         panel = Panel.NONE
         widgetFilter = null
         selected = emptySet()
@@ -907,6 +909,7 @@ fun Modifier.homeGestures(
         val source = if (inDrawer || library || state.menu != null) state.externalIcons.lastOrNull {
             (it.hitArea ?: it.bounds).contains(start) && (state.menu == null || it.shortcut != null)
         } else null
+        if (state.drawerSearching && source == null) return@awaitEachGesture
         if (library && source == null) return@awaitEachGesture
         val shortcut = source?.shortcut != null
         if (state.folderZone?.finishRename != null || state.menu != null && !shortcut) return@awaitEachGesture
