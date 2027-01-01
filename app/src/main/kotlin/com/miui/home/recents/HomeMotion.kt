@@ -529,6 +529,11 @@ class HomeMotion(private val app: com.miui.home.HomeApplication? = null) {
                 } else Box(Modifier.fillMaxSize(), contentAlignment = AbsoluteAlignment.TopLeft) {
                     AppIcon(entry, size, Modifier.graphicsLayer {
                         val pose = layer.pose ?: return@graphicsLayer
+                        if (pose.alpha >= .45f) {
+                            alpha = 0f
+                            return@graphicsLayer
+                        }
+                        alpha = 1f
                         val offset = returning.target?.movement() ?: Offset.Zero
                         translationX = pose.x + offset.x - this.size.width * .5f
                         translationY = pose.y + offset.y - this.size.height * .5f
@@ -578,7 +583,7 @@ class HomeMotion(private val app: com.miui.home.HomeApplication? = null) {
         Box(Modifier.fillMaxSize(), contentAlignment = AbsoluteAlignment.TopLeft) {
             Canvas(Modifier.size(size).graphicsLayer {
                 val pose = layer.pose
-                if (pose == null || this.size.width <= 0 || pose.alpha >= 1f) {
+                if (pose == null || this.size.width <= 0 || pose.alpha >= .45f) {
                     alpha = 0f
                 } else {
                     alpha = 1f
@@ -591,7 +596,7 @@ class HomeMotion(private val app: com.miui.home.HomeApplication? = null) {
                 }
             }) {
                 val pose = layer.pose
-                if (pose != null && pose.alpha < 1f && pose.width >= 1f && pose.height >= 1f) {
+                if (pose != null && pose.alpha < .45f && pose.width >= 1f && pose.height >= 1f) {
                     val bounds = Size(pose.width, pose.height)
                     val mask = continuousPath(bounds, pose.radius)
                     // Widgets cover their frame. App icons keep the full width and extend below.

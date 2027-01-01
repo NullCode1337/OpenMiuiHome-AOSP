@@ -1630,10 +1630,11 @@ class SwipeUpTransition(private val service: Service, private val showOverview: 
                 for (wall in wallpapers) {
                     if (wall.isValid) tx.setVisibility(wall, true).setAlpha(wall, 1f)
                 }
+                var animateIcon = false
                 desktop?.takeIf { it.isValid }?.let { home ->
                     tx.setVisibility(home, true).setAlpha(home, 1f)
                     if (slideFraction == null) {
-                        val animateIcon = !docking && !fromTask && !fromIslandOpen && statusTarget == null && icon != null &&
+                        animateIcon = !docking && !fromTask && !fromIslandOpen && statusTarget == null && icon != null &&
                             (destination == Destination.HOME || resuming || alpha < 1f)
                         val iconPose = if (animateIcon) rotation?.toHome(pose) ?: pose else pose
                         app.transitions.motion.window(motionKey, taskId, if (animateIcon) packageName else null, iconPose,
@@ -1647,7 +1648,7 @@ class SwipeUpTransition(private val service: Service, private val showOverview: 
                 val opacity = when {
                     exchange != null && islandLayer == null -> 1f
                     fromIslandOpen && islandLayer != null -> windowOpacity(alpha)
-                    iconLayer != null || (iosHome || rotation != null) && !fromTask && icon != null && !docking &&
+                    iconLayer != null || animateIcon || (iosHome || rotation != null) && !fromTask && icon != null && !docking &&
                         statusTarget == null && desktop?.isValid == true -> windowOpacity(alpha)
                     else -> alpha
                 }
