@@ -1082,6 +1082,12 @@ internal fun dampedPinchScale(zoom: Float): Float {
     return 1f + kotlin.math.sign(zoom - 1f) * .9f * resisted
 }
 
+internal fun allowsDrawerSwipe(
+    vertical: Boolean, drawer: Boolean, laptop: Boolean, hasDesktop: Boolean,
+    start: Offset, point: Offset, height: Int, navigation: Int,
+): Boolean = vertical && !hasDesktop && (drawer || laptop) && point.y < start.y &&
+    start.y < height - navigation
+
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 fun Modifier.homeGestures(
     state: Interactions, pager: PagerState, firstPage: Int, direction: Float, scope: CoroutineScope,
@@ -1365,8 +1371,10 @@ fun Modifier.homeGestures(
                 val canPullShade = vertical && state.activity.display?.displayId == android.view.Display.DEFAULT_DISPLAY &&
                     (state.launcherState.simple || state.launcherState.get(Preference.DOWN) == "notification_bar") &&
                     start.y < metrics.size.height - metrics.navigation
-                val canOpenDrawer = vertical && state.desktop == null &&
-                    (state.launcherState.drawer || state.launcherState.laptop) && point.y < start.y
+                val canOpenDrawer = allowsDrawerSwipe(
+                    vertical, state.launcherState.drawer, state.launcherState.laptop, state.desktop != null,
+                    start, point, metrics.size.height, metrics.navigation,
+                )
                 val swipe = if (canOpenDrawer) DrawerSwipe(start.y, down.uptimeMillis, state.drawerProgress, metrics) else null
                 if (swipe != null) {
                     currentEvent.changes.firstOrNull { it.id == down.id }?.let { swipe.update(state, it) }

@@ -2319,4 +2319,22 @@ class WorkspaceTest {
         assertFalse(com.miui.home.recents.isExternalAppTask("com.miui.personalassistant", "com.miui.personalassistant.Overlay", homePkg, 1, false))
         assertFalse(com.miui.home.recents.isExternalAppTask("com.android.quicksearchbox", "com.android.quicksearchbox.SearchActivity", homePkg, 1, false))
     }
+
+    @Test
+    fun drawerSwipeIgnoresBottomNavigationInset() {
+        fun swipe(vertical: Boolean = true, drawer: Boolean = true, laptop: Boolean = false,
+                  desktop: Boolean = false, startY: Float = 2300f, endY: Float = 1900f) =
+            com.miui.home.ui.allowsDrawerSwipe(
+                vertical, drawer, laptop, desktop, Offset(100f, startY), Offset(100f, endY), 2465, 65,
+            )
+
+        assertTrue(swipe())
+        assertTrue(swipe(laptop = true, drawer = false))
+        assertFalse(swipe(startY = 2400f))
+        assertFalse(swipe(startY = 2420f))
+        assertFalse(swipe(vertical = false))
+        assertFalse(swipe(drawer = false))
+        assertFalse(swipe(desktop = true))
+        assertFalse(swipe(endY = 2350f))
+    }
 }
