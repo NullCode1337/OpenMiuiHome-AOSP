@@ -51,6 +51,9 @@ data class NavOptions(
     val confirmation: Boolean = true,
 ) {
     fun selected(trigger: NavTrigger) = actions.find { it.trigger == trigger && it.id == selected[trigger] }
+
+    internal fun allowsLongPress(): Boolean =
+        !hidden || selected(NavTrigger.LONG_PRESS)?.id == NavigationActions.CIRCLE
 }
 
 class NavigationActions(private val app: HomeApplication) {
@@ -231,7 +234,7 @@ class NavigationActions(private val app: HomeApplication) {
         const val INTENT_BALL_CANCEL = "home_intentional_ball_cancel"
         private const val VOICE = "com.miui.voiceassist"
         private val VOICE_SERVICE = ComponentName(VOICE, "com.xiaomi.voiceassistant.VoiceService")
-        private const val CIRCLE = "launch_google_search"
+        internal const val CIRCLE = "launch_google_search"
         private val VOICE_PROVIDER = Uri.parse("content://com.miui.voiceassist.contentprovider.GlobalContentProvider")
         private val SUPPORTED = setOf("VoiceAssistant", "VoiceAssistantVoiceInput", "VoiceAssistantScreenRecognizer", INTENT_BALL_ID)
     }

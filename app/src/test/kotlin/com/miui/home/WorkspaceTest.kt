@@ -2062,4 +2062,23 @@ class WorkspaceTest {
         assertEquals(52, quantizeHomeBlurPx(50))
         assertEquals(132, quantizeHomeBlurPx(132))
     }
+
+    @Test
+    fun circleToSearchRemainsAllowedWhenGestureLineIsHidden() {
+        val circle = com.miui.home.recents.NavAction(
+            com.miui.home.recents.NavigationActions.CIRCLE,
+            "Circle to Search",
+            com.miui.home.recents.NavTrigger.LONG_PRESS,
+        )
+        val assistant = com.miui.home.recents.NavAction(
+            "VoiceAssistantVoiceInput",
+            "Assistant",
+            com.miui.home.recents.NavTrigger.LONG_PRESS,
+        )
+        val actions = listOf(circle, assistant)
+        assertTrue(com.miui.home.recents.NavOptions(actions, mapOf(com.miui.home.recents.NavTrigger.LONG_PRESS to circle.id), hidden = true).allowsLongPress())
+        assertFalse(com.miui.home.recents.NavOptions(actions, mapOf(com.miui.home.recents.NavTrigger.LONG_PRESS to assistant.id), hidden = true).allowsLongPress())
+        assertFalse(com.miui.home.recents.NavOptions(actions, mapOf(com.miui.home.recents.NavTrigger.LONG_PRESS to "None"), hidden = true).allowsLongPress())
+        assertTrue(com.miui.home.recents.NavOptions(actions, mapOf(com.miui.home.recents.NavTrigger.LONG_PRESS to assistant.id), hidden = false).allowsLongPress())
+    }
 }

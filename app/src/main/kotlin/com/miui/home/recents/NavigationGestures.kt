@@ -951,7 +951,7 @@ class NavigationGestures(
             pendingConfirmation = true
             return
         }
-        if (options.hidden || flags and 6L != 0L || accessibility.isTouchExplorationEnabled) return
+        if (!options.allowsLongPress() || flags and 6L != 0L || accessibility.isTouchExplorationEnabled) return
         val halfWidth = options.lineWidth / 2f + 6 * density
         linePressed = abs(downX - displayWidth / 2f) <= halfWidth
         val longPressAction = options.selected(NavTrigger.LONG_PRESS)
@@ -1269,7 +1269,9 @@ class NavigationGestures(
 
     private fun finishLineTap(time: Long): Boolean {
         main.removeCallbacks(triggerShortcut)
-        val action = shortcuts.options.value.selected(NavTrigger.DOUBLE_TAP) ?: return false
+        val options = shortcuts.options.value
+        if (options.hidden) return false
+        val action = options.selected(NavTrigger.DOUBLE_TAP) ?: return false
         return if (time - previousTap in 1L..ViewConfiguration.getDoubleTapTimeout().toLong() &&
             abs(downX - previousX) < ViewConfiguration.get(service).scaledDoubleTapSlop
         ) {

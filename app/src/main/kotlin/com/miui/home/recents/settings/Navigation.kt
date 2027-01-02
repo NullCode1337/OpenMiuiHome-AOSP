@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.kyant.capsule.ContinuousCapsule
 import com.miui.home.R
 import com.miui.home.home
+import com.miui.home.recents.NavigationActions
 import com.miui.home.recents.NavTrigger
 import com.miui.home.recents.SidebarOverlay
 import com.miui.home.model.Catalog
@@ -114,10 +115,15 @@ abstract class NavigationSettings(private val positionOnly: Boolean) :
         @Composable
         fun shortcut(trigger: NavTrigger) {
             val choices = shortcuts.actions.filter { it.trigger == trigger }
-            if (choices.isEmpty() || shortcuts.hidden && trigger != NavTrigger.EDGE_HOLD) return
+            val allowed = if (!shortcuts.hidden) choices else when (trigger) {
+                NavTrigger.EDGE_HOLD -> choices
+                NavTrigger.LONG_PRESS -> choices.filter { it.id == NavigationActions.CIRCLE }
+                NavTrigger.DOUBLE_TAP -> emptyList()
+            }
+            if (allowed.isEmpty()) return
             val selected = shortcuts.selected(trigger)?.id ?: "none"
             val rows = listOf("none" to stringResource(R.string.do_nothing)) +
-                choices.sortedBy { it.id == SidebarOverlay.ID }.map { it.id to it.label }
+                allowed.sortedBy { it.id == SidebarOverlay.ID }.map { it.id to it.label }
             GlassDropdownPreference(
                 backdrop = LocalPanelBackdrop.current,
                 title = stringResource(trigger.label),
