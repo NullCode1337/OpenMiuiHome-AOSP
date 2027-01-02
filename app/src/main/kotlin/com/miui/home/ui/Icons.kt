@@ -94,6 +94,7 @@ import com.miui.home.theme.ios.IosIconLabel
 import com.miui.home.theme.ios.IosNotificationBadge
 import com.miui.home.theme.ios.LocalIosAppearance
 import com.miui.home.theme.ios.iosGlassHighlight
+import com.miui.home.theme.ios.rememberIosStyledIcon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
@@ -281,25 +282,64 @@ fun AppIcon(
     val corner = if (large == null) size * (if (ios) IOS_ICON_CORNER_RATIO else ICON_BLOOM_RADIUS) else workspaceRadius(large, size, size)
     val shape = remember(corner, ios) { if (ios) ContinuousRoundedRectangle(corner) else RoundedRectangle(corner) }
     Box(modifier.size(size)) {
-        val image = bitmap
-        val fusedIconHighlight = ios && artwork == null && image != null && android.os.Build.VERSION.SDK_INT >= 36
+        val rawImage = bitmap
+        val styledIcon = if (ios && artwork == null && rawImage != null) rememberIosStyledIcon(rawImage) else null
+        val image = styledIcon?.bitmap ?: rawImage
+        val tintFilter = styledIcon?.colorFilter
+        val glassPlate = styledIcon?.glassPlate
+        val fusedIconHighlight = ios && glassPlate == null && tintFilter == null && artwork == null &&
+            image != null && android.os.Build.VERSION.SDK_INT >= 36
         // IconImage already fills the continuous path. On API 36+ iOS icons fuse the continuous
         // SDF coverage and clearEdge vibrant highlight into one shader pass (zero path clip or
-        // RuntimeXfermode dst-read barrier). Unmasked artwork and pre-36 keep the two-pass highlight.
-        val face = if (ios && !fusedIconHighlight) Modifier.fillMaxSize().iosGlassHighlight(shape, clipContent = artwork?.masked == false)
-            else Modifier.fillMaxSize()
+        // RuntimeXfermode dst-read barrier). Clear/Tinted glass icons render inside real
+        // IosDesktopGlass tiles which already provide refractive Liquid Glass + clearEdge rim.
+        val face = if (ios && !fusedIconHighlight && glassPlate == null) {
+            Modifier.fillMaxSize().iosGlassHighlight(shape, clipContent = artwork?.masked == false)
+        } else {
+            Modifier.fillMaxSize()
+        }
         when {
             artwork != null && !artwork.masked -> Image(
                 artwork.image.asImageBitmap(), null, face, contentScale = androidx.compose.ui.layout.ContentScale.FillBounds,
             )
+            image != null && glassPlate != null -> {
+                val liveGlass = item == null || item.onDesktop || item.inDock
+                val emblemModifier = if (tintFilter != null) {
+                    Modifier.fillMaxSize().graphicsLayer { colorFilter = tintFilter }
+                } else Modifier.fillMaxSize()
+                if (liveGlass) {
+                    IosDesktopGlass(
+                        modifier = Modifier.fillMaxSize().graphicsLayer {
+                            compositingStrategy = CompositingStrategy.Offscreen
+                        },
+                        shape = shape,
+                        kind = if (glassPlate.dark) IosGlass.IconGlassDark else IosGlass.IconGlass,
+                        clipForeground = false,
+                    ) {
+                        if (glassPlate.tintWash.alpha > 0f) {
+                            Spacer(Modifier.matchParentSize().background(glassPlate.tintWash, shape))
+                        }
+                        IconImage(image, corner, emblemModifier, bloom = false, iosHighlight = false)
+                    }
+                } else {
+                    // Miniature inside an already-glass folder: lightweight frosted glass fill + emblem.
+                    val base = if (glassPlate.dark) Color(0x9E16171C) else Color(0x3DFFFFFF)
+                    Box(Modifier.fillMaxSize().background(base, shape).background(glassPlate.tintWash, shape)) {
+                        IconImage(image, corner, emblemModifier, bloom = false, iosHighlight = false)
+                    }
+                }
+            }
             image != null -> {
                 val bloom = !ios && highlight && LocalWorkspaceMaterial.current.glass
                 // Retain the full-size lit face, leaving badges and press effects live.
                 // Miniatures already share a folder layer and should not allocate one each.
                 val retain = (bloom || fusedIconHighlight) && item != null && (item.onDesktop || item.inDock)
-                val artworkFace = if (retain) face.graphicsLayer {
-                    compositingStrategy = CompositingStrategy.Offscreen
+                val tintedFace = if (tintFilter != null) {
+                    face.graphicsLayer { colorFilter = tintFilter }
                 } else face
+                val artworkFace = if (retain) tintedFace.graphicsLayer {
+                    compositingStrategy = CompositingStrategy.Offscreen
+                } else tintedFace
                 IconImage(image, corner, artworkFace, bloom, iosHighlight = fusedIconHighlight)
             }
             else -> Box(

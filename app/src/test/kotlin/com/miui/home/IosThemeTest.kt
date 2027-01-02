@@ -19,12 +19,23 @@ import com.miui.home.recents.WindowCorners
 import com.miui.home.recents.WindowPose
 import com.miui.home.recents.WindowSample
 import com.miui.home.recents.WorkspaceSpring
+import com.miui.home.recents.shouldUseIosGenie
 import com.miui.home.recents.surfaceParameters
 import com.miui.home.theme.ios.IOS_DECK_CARD_SCALE
 import com.miui.home.theme.ios.IOS_DECK_CENTER_Y_RATIO
 import com.miui.home.theme.ios.IOS_DECK_HEADER_HEIGHT_DP
 import com.miui.home.theme.ios.IOS_DECK_STYLE
 import com.miui.home.theme.ios.IOS_ICON_CORNER_RATIO
+import com.miui.home.theme.ios.IosBitmapStyleTarget
+import com.miui.home.theme.ios.IosIconStyleMode
+import com.miui.home.theme.ios.IosIconStyleState
+import com.miui.home.theme.ios.IosIconStyleVariant
+import com.miui.home.theme.ios.IosPageGridGeometry
+import com.miui.home.theme.ios.iosAutoWallpaperDim
+import com.miui.home.theme.ios.iosIconStyle
+import com.miui.home.theme.ios.iosPageGridLayout
+import com.miui.home.theme.ios.iosWidgetStyleSpec
+import com.miui.home.theme.ios.styleIosIconPixels
 import com.miui.home.theme.ios.GenieAnimation
 import com.miui.home.theme.ios.IosDeckDrag
 import com.miui.home.theme.ios.IosDeckHome
@@ -698,8 +709,20 @@ class IosThemeTest {
         }
         assertEquals(0f, deck.pageAfterDeckRemoval(deck.pageForIndex(1, 8), 0, 8))
         assertEquals(6f, deck.pageAfterDeckRemoval(7f, 7, 8))
+        val ids = (11..18).toList()
         assertEquals(deck.shift(1f, 0f, deck.depth(1f, 0f, 8)) * .5f,
-            deck.interpolatedDeckShift(1f, 0f, -.5f, 8), .001f)
+            deck.deckPlacement(1, 0f, ids, mapOf(11 to .5f)).shift, .001f)
+        val second = deck.pageForIndex(1, ids.size)
+        val next = deck.pageAfterDeckRemoval(second, ids, ids.drop(1))
+        assertEquals(0f, next)
+        for (index in 1..ids.lastIndex) {
+            val rank = index - 1f
+            val expected = deck.shift(rank, next, deck.depth(rank, next, 7), 7)
+            val landed = deck.deckPlacement(index, second, ids, mapOf(11 to 1f))
+            assertEquals(expected, landed.shift, .001f)
+            assertEquals(deck.depth(rank, next, 7), landed.depth, .00001f)
+        }
+        assertEquals(0f, deck.pageAfterDeckRemoval(deck.pageForIndex(2, 8), ids, ids.drop(2)))
     }
 
     @Test
@@ -781,6 +804,18 @@ class IosThemeTest {
         assertEquals(growing.cornerRatios.topLeft, growing.cornerRatios.bottomLeft, 0f)
         assertEquals(1f, growing.alpha, 0f)
         assertEquals(screen, card.travel(card.duration, WindowSample(source, 0f), screen))
+
+        // Canceling an in-app swipe-up in iOS mode settles from the dragged card without Genie restart.
+        assertFalse(shouldUseIosGenie(opening = true, resuming = false, startPose = source, iconWidth = 180f, iconHeight = 180f))
+        assertFalse(shouldUseIosGenie(opening = true, resuming = true, startPose = source, iconWidth = 180f, iconHeight = 180f))
+        assertTrue(shouldUseIosGenie(opening = true, resuming = true, startPose = icon, iconWidth = 180f, iconHeight = 180f))
+        assertTrue(shouldUseIosGenie(opening = false, resuming = false, startPose = source, iconWidth = 180f, iconHeight = 180f))
+        val gestureCancel = TransitionMotion(opening = true, relativeY = .88f, ios = true, cardReturn = true)
+        val returning = gestureCancel.travel(.08f, WindowSample(source, 1f), screen)
+        assertEquals(returning.cornerRatios.topLeft, returning.cornerRatios.bottomLeft, 0f)
+        assertEquals(1f, returning.alpha, 0f)
+        assertEquals(1f, gestureCancel.shade(.08f, WindowSample(source, 1f)), 1e-4f)
+        assertEquals(screen, gestureCancel.travel(gestureCancel.duration, WindowSample(source, 1f), screen))
 
         val workspaceIos = WorkspaceSpring(0f, fromTask = false, ios = true)
         workspaceIos.aim(away = true, overview = true)
@@ -992,5 +1027,171 @@ class IosThemeTest {
         libMotion.reset()
         assertFalse(libMotion.visible)
         assertEquals(0f, libMotion.pan, 0f)
+    }
+
+    @Test
+    fun customizeIconStylePrefsValidatePersistAndAutoSyncWallpaperDim() {
+        val base = HomeState(Workspace(Grid(4, 6)), mapOf(Preference.APPEARANCE to "ios"))
+        val initial = base.iosIconStyle()
+        assertEquals(IosIconStyleMode.Default, initial.mode)
+        assertEquals(IosIconStyleVariant.Always, initial.darkVariant)
+        assertEquals(IosIconStyleVariant.Auto, initial.clearVariant)
+        assertEquals(IosIconStyleVariant.Auto, initial.tintedVariant)
+        assertEquals(210f, initial.tintHue, .001f)
+        assertEquals(0.65f, initial.tintLuma, .001f)
+        assertFalse(initial.wallpaperDim)
+        assertFalse(initial.largeIcons)
+        assertFalse(initial.isStyled(systemDark = false))
+        assertFalse(initial.isStyled(systemDark = true))
+
+        // Invalid values are rejected safely.
+        assertEquals(null, base.setting(Preference.IOS_ICON_STYLE, "unknown"))
+        assertEquals(null, base.setting(Preference.IOS_ICON_VARIANT_DARK, "light"))
+        assertEquals(null, base.setting(Preference.IOS_TINT_HUE, "-1"))
+        assertEquals(null, base.setting(Preference.IOS_TINT_HUE, "361"))
+        assertEquals(null, base.setting(Preference.IOS_TINT_HUE, "NaN"))
+        assertEquals(null, base.setting(Preference.IOS_TINT_LUMA, "1.5"))
+
+        val tinted = requireNotNull(base.setting(Preference.IOS_ICON_STYLE, "tinted"))
+            .let { requireNotNull(it.setting(Preference.IOS_ICON_VARIANT_TINTED, "dark")) }
+            .let { requireNotNull(it.setting(Preference.IOS_TINT_HUE, "120")) }
+            .let { requireNotNull(it.setting(Preference.IOS_TINT_LUMA, "0.8")) }
+            .let { requireNotNull(it.setting(Preference.IOS_WALLPAPER_DIM, "true")) }
+            .let { requireNotNull(it.setting(Preference.IOS_LARGE_ICONS, "true")) }
+        val style = tinted.iosIconStyle()
+        assertEquals(IosIconStyleMode.Tinted, style.mode)
+        assertEquals(IosIconStyleVariant.Dark, style.tintedVariant)
+        assertEquals(120f, style.tintHue, .001f)
+        assertEquals(0.8f, style.tintLuma, .001f)
+        assertTrue(style.wallpaperDim)
+        assertTrue(style.largeIcons)
+        assertTrue(style.effectiveDark(systemDark = false))
+        assertTrue(style.isStyled(systemDark = false))
+
+        // Auto wallpaper dim turns on for Dark Always and turns off when returning to Default.
+        val darkAlways = IosIconStyleState(mode = IosIconStyleMode.Dark, darkVariant = IosIconStyleVariant.Always)
+        assertTrue(iosAutoWallpaperDim(initial, darkAlways, systemDark = false))
+        val backToDefault = darkAlways.copy(mode = IosIconStyleMode.Default, wallpaperDim = true)
+        assertFalse(iosAutoWallpaperDim(darkAlways.copy(wallpaperDim = true), backToDefault, systemDark = false))
+
+        // Phone large icons enlarge icon metrics and hide labels on iOS without affecting miuix.
+        val item = Item(1L, "Mail", cell = Cell(1L, 0, 0))
+        val normalGeo = Geometry(IntSize(1080, 2400), 3f, 96, 60, base)
+        val largeGeo = Geometry(IntSize(1080, 2400), 3f, 96, 60, tinted)
+        assertTrue(largeGeo.icon > normalGeo.icon)
+        assertTrue(normalGeo.showLabel(item))
+        assertFalse(largeGeo.showLabel(item))
+        val miuixGeo = Geometry(IntSize(1080, 2400), 3f, 96, 60, requireNotNull(tinted.setting(Preference.APPEARANCE, "miuix")))
+        assertTrue(miuixGeo.showLabel(item))
+    }
+
+    @Test
+    fun editPagesHiddenGuardAndDeletePreservePrimaryWorkspace() {
+        val primary = Workspace(
+            grid = Grid(4, 6),
+            screens = listOf(1L, 2L, 3L),
+            items = listOf(
+                Item(1L, "Phone", cell = Cell(1L, 0, 0)),
+                Item(2L, "Folder", type = ItemType.FOLDER, cell = Cell(2L, 0, 0)),
+                Item(3L, "Inside", cell = Cell(-1L, 0, 0, container = 2L)),
+                Item(4L, "Maps", cell = Cell(3L, 0, 0)),
+            ),
+            defaultScreen = 1L,
+        )
+        val ios = HomeState(primary, mapOf(Preference.APPEARANCE to "ios")).withIosLayout()
+        assertEquals(listOf(1L, 2L, 3L), ios.iosVisibleScreens())
+
+        // Hide page 2 and page 3; hiding the last visible page (page 1) must be rejected.
+        val hiddenTwo = ios.setIosPageHidden(2L, true).setIosPageHidden(3L, true)
+        assertEquals(setOf(2L, 3L), hiddenTwo.iosHiddenPages())
+        assertEquals(listOf(1L), hiddenTwo.iosVisibleScreens())
+        assertEquals(hiddenTwo, hiddenTwo.setIosPageHidden(1L, true))
+
+        // Deleting hidden page 2 removes its folder and child, updates hidden set, and keeps primary intact.
+        val afterDelete = hiddenTwo.deleteIosPage(2L)
+        assertEquals(listOf(1L, 3L), afterDelete.workspace.screens)
+        assertEquals(setOf(3L), afterDelete.iosHiddenPages())
+        assertEquals(listOf(1L), afterDelete.iosVisibleScreens())
+        assertFalse(afterDelete.workspace.items.any { it.id == 2L || it.id == 3L })
+        assertEquals(primary, afterDelete.primaryLayout().workspace)
+
+        // Page management layout buckets match iOS 27.2 columns (1 -> 1 col, 2-4 -> 2 cols, 5+ -> 3 cols).
+        assertEquals(1, iosPageGridLayout(1, 393f, tablet = false).columns)
+        assertEquals(2, iosPageGridLayout(2, 393f, tablet = false).columns)
+        assertEquals(2, iosPageGridLayout(4, 393f, tablet = false).columns)
+        assertEquals(3, iosPageGridLayout(5, 393f, tablet = false).columns)
+        assertEquals(3, iosPageGridLayout(8, 820f, tablet = true).columns)
+
+        // Analytical page-management geometry matches grid bounds and mirrors in RTL.
+        val geo = Geometry(IntSize(1224, 2912), 3.25f, 146, 78, ios)
+        val ltrGrid = IosPageGridGeometry(4, geo, rtl = false)
+        val rtlGrid = IosPageGridGeometry(4, geo, rtl = true)
+        val c0 = ltrGrid.cardRect(0)
+        val c1 = ltrGrid.cardRect(1)
+        val c2 = ltrGrid.cardRect(2)
+        assertTrue(c1.left > c0.right)
+        assertTrue(c2.top > c0.bottom)
+        assertEquals(c0.width / 1224f, ltrGrid.activeScale, .001f)
+        assertEquals(1224f - c0.right, rtlGrid.cardRect(0).left, .5f)
+    }
+
+    @Test
+    fun styledIconsPreserveEmblemContrastForDefaultAndThemeIcons() {
+        val side = 32
+        fun makeIcon(bg: (Int, Int) -> Int, fg: (Int, Int) -> Int): IntArray = IntArray(side * side) { idx ->
+            val x = idx % side
+            val y = idx / side
+            if (x in 10..21 && y in 10..21) fg(x, y) else bg(x, y)
+        }
+        fun channel(px: Int, shift: Int) = (px ushr shift) and 0xFF
+        fun luma(px: Int) = 0.2126f * channel(px, 16) + 0.7152f * channel(px, 8) + 0.0722f * channel(px, 0)
+
+        // 1. Light-card icon (white card + vivid red emblem, e.g. Photos / Calendar)
+        val lightCard = makeIcon({ _, _ -> 0xFFFDFDFD.toInt() }, { _, _ -> 0xFFE53935.toInt() })
+        // 2. Colored-plate icon (green plate + white emblem, e.g. MiHome / Phone)
+        val colorPlate = makeIcon({ _, _ -> 0xFF28B463.toInt() }, { _, _ -> 0xFFFFFFFF.toInt() })
+        // 3. Complex metallic theme icon (gray gradient plate + dark gear)
+        val complexTheme = makeIcon(
+            { x, y -> val v = 130 + (x + y); (0xFF shl 24) or (v shl 16) or (v shl 8) or v },
+            { _, _ -> 0xFF2E323A.toInt() },
+        )
+
+        val bgIdx = 4 * side + 16
+        val fgIdx = 16 * side + 16
+
+        // Dark mode: light card & colored plate backgrounds flip to dark charcoal; emblems stay vivid!
+        val darkLight = styleIosIconPixels(lightCard, side, side, IosBitmapStyleTarget.Dark)
+        assertTrue(luma(darkLight[bgIdx]) < 55f)
+        assertTrue(channel(darkLight[fgIdx], 16) > 180) // Red emblem preserved!
+
+        val darkColor = styleIosIconPixels(colorPlate, side, side, IosBitmapStyleTarget.Dark)
+        assertTrue(luma(darkColor[bgIdx]) < 65f)
+        assertTrue(channel(darkColor[fgIdx], 8) > 170) // White M illuminated in emerald green!
+
+        val darkTheme = styleIosIconPixels(complexTheme, side, side, IosBitmapStyleTarget.Dark)
+        assertTrue(abs(luma(darkTheme[bgIdx]) - luma(darkTheme[fgIdx])) > 40f)
+
+        // Clear & Tinted icon templates keep plates transparent for real IosDesktopGlass lenses
+        // while keeping the extracted emblem opaque and bright.
+        for (icon in listOf(lightCard, colorPlate, complexTheme)) {
+            for (target in listOf(
+                IosBitmapStyleTarget.ClearLight,
+                IosBitmapStyleTarget.ClearDark,
+                IosBitmapStyleTarget.TintedDarkTemplate,
+                IosBitmapStyleTarget.TintedLightTemplate,
+            )) {
+                val styled = styleIosIconPixels(icon, side, side, target)
+                assertTrue("Expected transparent glass plate for $target", channel(styled[bgIdx], 24) < 60)
+                assertTrue("Expected crisp opaque emblem for $target", channel(styled[fgIdx], 24) > 190)
+                assertTrue("Expected bright emblem for $target", luma(styled[fgIdx]) > 150f)
+            }
+        }
+
+        // Widget styling provides refractive glass plates + translucent filters for Clear & Tinted.
+        assertEquals(null, iosWidgetStyleSpec(IosIconStyleState.Default, systemDark = false))
+        val clearWidget = requireNotNull(iosWidgetStyleSpec(IosIconStyleState(mode = IosIconStyleMode.Clear), systemDark = false))
+        assertTrue(clearWidget.glassPlate != null && clearWidget.matrix != null && clearWidget.contentAlpha < 0.7f)
+        val tintedWidget = requireNotNull(iosWidgetStyleSpec(IosIconStyleState(mode = IosIconStyleMode.Tinted, tintedVariant = IosIconStyleVariant.Dark), systemDark = false))
+        assertTrue(tintedWidget.glassPlate?.dark == true && tintedWidget.matrix != null && tintedWidget.contentAlpha < 0.9f)
     }
 }

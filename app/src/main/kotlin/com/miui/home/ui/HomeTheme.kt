@@ -11,8 +11,11 @@ import android.graphics.RenderEffect
 import android.graphics.Shader
 import android.os.Handler
 import android.os.Looper
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import com.miui.home.model.Preference
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -144,12 +147,22 @@ fun HomeTheme(wallpaper: Boolean = true, content: @Composable () -> Unit) {
                     LocalWorkspaceIconPaints provides icons) {
                     Scaffold(containerColor = Color.Transparent, contentWindowInsets = WindowInsets(0, 0, 0, 0)) {
                         if (iosActive) {
+                            val wallpaperDimmed by remember(homeState) {
+                                derivedStateOf { homeState.value?.enabled(Preference.IOS_WALLPAPER_DIM) == true }
+                            }
+                            val wallpaperDimAlpha by animateFloatAsState(
+                                targetValue = if (wallpaperDimmed) 0.34f else 0f,
+                                animationSpec = tween(280),
+                                label = "iOS root wallpaper dim",
+                            )
                             IosWallpaperBackdropHost(
                                 wallpaperImage = image,
                                 isDark = dark,
                                 wallpaperScale = { wallpaperMotion.scale },
                                 pivotY = { wallpaperMotion.pivotY },
                                 systemBackdrop = { systemBackdrop && !wallpaperMotion.moving },
+                                wallpaperDim = { wallpaperDimAlpha },
+                                wallpaperDimmed = wallpaperDimmed,
                             ) {
                                 content()
                             }

@@ -3,6 +3,8 @@ package com.miui.home.theme.ios
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.graphics.PixelFormat
+import android.graphics.RenderEffect
+import android.graphics.RenderNode
 import android.graphics.RuntimeShader
 import android.graphics.Shader
 import android.os.Build
@@ -103,7 +105,56 @@ internal val LocalIosAppearance = staticCompositionLocalOf { false }
 
 private val LocalAppWindow = staticCompositionLocalOf { false }
 
-internal enum class IosGlass { Dock, Search, Folder, Library, Widget, CloseBox }
+private val setBackdropEffect by lazy {
+    runCatching {
+        RenderNode::class.java.getMethod("setBackdropRenderEffect", RenderEffect::class.java)
+    }.getOrNull()
+}
+
+// Fuse miuix blur colorControls with LinearLight (mode 100). Use the
+// system widget's neutral 0xAD blend channel at 20% strength.
+private const val FREEFORM_COLOR_CONTROLS = """
+    uniform shader backdrop;
+    half4 main(float2 position) {
+        half4 sampleColor = backdrop.eval(position);
+        half3 rgb = sampleColor.rgb / max(sampleColor.a, 0.001);
+        rgb = sqrt(mix(rgb * rgb, half3(1.0), 0.105));
+        rgb = (rgb - 0.5) * 1.24 + 0.5;
+        half luma = dot(rgb, half3(0.2126, 0.7152, 0.0722));
+        rgb = saturate(mix(half3(luma), rgb, 2.4));
+        half3 light = saturate(rgb + (2.0 * 173.0 / 255.0 - 1.0));
+        return half4(mix(rgb, light, 0.2) * sampleColor.a, sampleColor.a);
+    }
+"""
+
+private val freeformColors by lazy {
+    RenderEffect.createRuntimeShaderEffect(RuntimeShader(FREEFORM_COLOR_CONTROLS), "backdrop")
+}
+
+// HWUI samples earlier cards inside the existing continuous clip. Keep the
+// foreground preview and its privacy treatment outside this cached node.
+internal fun Modifier.iosFreeformBackdrop(): Modifier = drawWithCache {
+    val node = setBackdropEffect?.let { setter ->
+        runCatching {
+            val radius = 24.dp.toPx()
+            val blur = RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP)
+            val effect = RenderEffect.createChainEffect(freeformColors, blur)
+            RenderNode("FreeformBackdrop").apply {
+                setPosition(0, 0, size.width.roundToInt(), size.height.roundToInt())
+                setter.invoke(this, effect)
+                beginRecording()
+                endRecording()
+            }
+        }.getOrNull()
+    }
+    onDrawBehind {
+        val canvas = drawContext.canvas.nativeCanvas
+        if (node != null && canvas.isHardwareAccelerated) canvas.drawRenderNode(node)
+        else drawRect(Color(0x4DA9A9A9))
+    }
+}
+
+internal enum class IosGlass { Dock, Search, Folder, Library, Widget, CloseBox, CustomizeSheet, IconGlass, IconGlassDark }
 
 /** UIView+SBH uses the medium dock variant only for the platter, and automatic size for the pill. */
 internal data class IosGlassOptics(val radius: Float, val height: Float, val amount: Float)
@@ -113,6 +164,8 @@ internal fun IosGlass.optics(extent: Float, dark: Boolean): IosGlassOptics = whe
     IosGlass.Search -> IosGlassOptics(.75f, min(20f, extent * .2f), min(60f, extent * if (dark) .44f else .4f))
     IosGlass.Widget -> IosGlassOptics(1f, 20f, 60f)
     IosGlass.CloseBox -> IosGlassOptics(.75f, 0f, 0f)
+    IosGlass.CustomizeSheet -> IosGlassOptics(.75f, min(22f, extent * .18f), min(54f, extent * .36f))
+    IosGlass.IconGlass, IosGlass.IconGlassDark -> IosGlassOptics(.75f, min(14f, extent * .24f), min(40f, extent * .52f))
     IosGlass.Folder, IosGlass.Library -> IosGlassOptics(.75f, min(20f, extent * .36f), min(60f, extent * .65f))
 }
 
@@ -143,6 +196,9 @@ private fun IosGlass.writeFaceMatrix(out: ColorMatrix, dark: Boolean, expanded: 
         IosGlass.Library -> fillMatrix(.12f, .97f, 1.06f)
         IosGlass.Widget -> if (dark) fillMatrix(.05f, .3f, .8f) else fillMatrix(.12f, .8f, 1.2f)
         IosGlass.CloseBox -> fillMatrix(.15f, .96f, 1.06f)
+        IosGlass.CustomizeSheet -> fillMatrix(.05f, .94f, 1.42f, .14f)
+        IosGlass.IconGlass -> fillMatrix(.14f, 1.04f, 1.08f)
+        IosGlass.IconGlassDark -> fillMatrix(.03f, .44f, 1.06f, .34f)
     }
 }
 
@@ -262,10 +318,11 @@ internal fun IosDesktopGlass(
             shape = shape,
             samplingScale = { _, _ -> if (kind == IosGlass.Widget) .25f else .5f },
             effects = {
-                val profile = kind.optics(size.minDimension / density, dark)
-                val matrix = kind.writeFaceMatrix(faceBuffer, dark, expanded(), appWindow)
+                val darkGlass = dark || kind == IosGlass.CustomizeSheet || kind == IosGlass.IconGlassDark
+                val profile = kind.optics(size.minDimension / density, darkGlass)
+                val matrix = kind.writeFaceMatrix(faceBuffer, darkGlass, expanded(), appWindow)
                 nativeFusedControlGlass(
-                    isDark = dark,
+                    isDark = darkGlass,
                     materialAlpha = 1f,
                     // A backdrop already blurred by >= 15 dp (~48+ px) changes by < 0.1% (< 0.01/255)
                     // under an additional 0.75 dp blur, so skip the 16-tap micro-blur when preblurred.
@@ -390,6 +447,8 @@ internal fun IosWallpaperBackdropHost(
     wallpaperScale: () -> Float,
     pivotY: () -> Float,
     systemBackdrop: () -> Boolean,
+    wallpaperDim: () -> Float = { 0f },
+    wallpaperDimmed: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val appearance = remember {
@@ -408,10 +467,10 @@ internal fun IosWallpaperBackdropHost(
     ) {
         val backdrop = rememberStaticLayerBackdrop()
         val wallpaper = remember(backdrop) { IosWallpaperSource(backdrop.graphicsLayer, backdrop) }
-        // The resting pill covers a fixed wallpaper region. Invalidate its sample only when
-        // the wallpaper or display configuration changes, even if the pager disposes the Dock.
+        // The resting pill covers a fixed wallpaper region. Invalidate its sample when
+        // the wallpaper, display configuration, or dim toggle changes.
         val pillLuminance = if (wallpaperImage != null) {
-            key(wallpaperImage, LocalConfiguration.current) { rememberBackdropLuminance() }
+            key(wallpaperImage, LocalConfiguration.current, wallpaperDimmed) { rememberBackdropLuminance() }
         } else null
         GlasmioBackdropProvider(backdrop = backdrop) {
             Box(Modifier.fillMaxSize()) {
@@ -436,6 +495,8 @@ internal fun IosWallpaperBackdropHost(
                             } else {
                                 drawWallpaper(wallpaperImage)
                             }
+                            val dim = wallpaperDim().coerceIn(0f, 1f)
+                            if (dim > 0f) drawRect(Color.Black.copy(alpha = dim))
                         }
                     } else {
                         Box(Modifier.fillMaxSize())

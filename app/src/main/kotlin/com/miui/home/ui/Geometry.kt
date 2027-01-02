@@ -107,6 +107,7 @@ class Geometry internal constructor(
     val laptop = state.laptop && !secondary
     internal val tablet = !secondary && !state.simple && (laptop || padIcon != null)
     val ios = !secondary && state.iosHome
+    val iosLargeIcons = ios && state.enabled(Preference.IOS_LARGE_ICONS)
     private val half = split != null && size.width > size.height
     private val usableWidth = if (half) requireNotNull(split).bounds.width() else size.width
     private val centerX = split?.bounds?.exactCenterX() ?: size.width * .5f
@@ -129,7 +130,7 @@ class Geometry internal constructor(
                 ((split?.bounds?.bottom ?: size.height) - inset).toFloat(),
                 pinned, dockStartIndex, dockEndIndex(0) + 1, divider,
             )
-        } else IosDesktopMetrics.compute(size, unit, status, inset, grid.columns, grid.rows, displayRadius)
+        } else IosDesktopMetrics.compute(size, unit, status, inset, grid.columns, grid.rows, displayRadius, iosLargeIcons)
     } else null
     private val widgetScale = (if (smallTablet) .9f else .8f) * when {
         state.iconScale > .66f -> 1.04f
@@ -288,7 +289,7 @@ class Geometry internal constructor(
 
     fun centerX(column: Int): Float = left + cellWidth * (column + .5f)
 
-    fun showLabel(item: Item) = !(tablet && (item.isWidget || item.expandedFolder)) &&
+    fun showLabel(item: Item) = !iosLargeIcons && !(tablet && (item.isWidget || item.expandedFolder)) &&
         !item.isClock() && !item.isStandardWidget &&
         item.gadget?.searchBar != true && item.gadget?.clearButton != true &&
         (simple || labelMode != "all" && (!item.isWidget || labelMode != "widget_only"))

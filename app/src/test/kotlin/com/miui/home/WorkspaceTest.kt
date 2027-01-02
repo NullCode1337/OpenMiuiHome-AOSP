@@ -73,9 +73,18 @@ import com.miui.home.ui.tabletWidgetScale
 import com.miui.home.recents.backPull
 import com.miui.home.recents.predictiveBackProgress
 import com.miui.home.recents.shouldCommitBack
+import com.miui.home.recents.BackMotionHistory
+import com.miui.home.recents.BackRelease
 import com.miui.home.widget.MamlExpression
 import com.miui.home.widget.MamlSize
+import com.miui.home.widget.PhotoCrop
 import com.miui.home.widget.WidgetRetry
+import com.miui.home.widget.acceptDrmResult
+import com.miui.home.widget.decodePhotoCrops
+import com.miui.home.widget.encodePhotoCrops
+import com.miui.home.widget.movePhoto
+import com.miui.home.widget.moveSelectedPhotoIndex
+import com.miui.home.widget.preferNativeGalleryWidget
 import com.miui.home.widget.DeliveryData
 import com.miui.home.widget.Suggestion
 import com.miui.home.widget.Keyframe
@@ -1384,6 +1393,75 @@ class WorkspaceTest {
         assertEquals(listOf(65_000L, 185_000L, 305_000L, null),
             (0..3).map { WidgetRetry.after(it, 5_000L, authorization = false).next })
         assertNull(WidgetRetry.after(0, 5_000L, authorization = true).next)
+        assertTrue(acceptDrmResult(paid = true, hasRights = true, supportsRights = true, result = "DRM_SUCCESS"))
+        assertFalse(acceptDrmResult(paid = true, hasRights = true, supportsRights = true, result = "DRM_ERROR_IMEI_NOT_MATCH"))
+        assertFalse(acceptDrmResult(paid = true, hasRights = true, supportsRights = true, result = "DRM_ERROR_RIGHT_OBJECT_IS_NULL"))
+        assertFalse(acceptDrmResult(paid = true, hasRights = true, supportsRights = true, result = "DRM_ERROR_ASSET_NOT_MATCH"))
+        assertFalse(acceptDrmResult(paid = true, hasRights = true, supportsRights = true, result = null))
+        assertFalse(acceptDrmResult(paid = true, hasRights = false, supportsRights = true, result = "DRM_SUCCESS"))
+        assertFalse(acceptDrmResult(paid = true, hasRights = true, supportsRights = false, result = "DRM_SUCCESS"))
+        assertTrue(acceptDrmResult(paid = false, hasRights = false, supportsRights = true, result = null))
+        assertTrue(acceptDrmResult(paid = false, hasRights = true, supportsRights = false, result = "DRM_ERROR_ASSET_NOT_MATCH"))
+        assertTrue(acceptDrmResult(paid = false, hasRights = true, supportsRights = true, result = "DRM_SUCCESS"))
+        assertTrue(acceptDrmResult(paid = false, hasRights = true, supportsRights = true, result = "DRM_ERROR_IMEI_NOT_MATCH"))
+        assertTrue(acceptDrmResult(paid = false, hasRights = true, supportsRights = true, result = "DRM_ERROR_RIGHT_OBJECT_IS_NULL"))
+        assertTrue(acceptDrmResult(paid = false, hasRights = true, supportsRights = true, result = null))
+        assertFalse(acceptDrmResult(paid = false, hasRights = true, supportsRights = true, result = "DRM_ERROR_ASSET_NOT_MATCH"))
+        assertFalse(acceptDrmResult(
+            paid = false, hasRights = true, supportsRights = true,
+            result = "DRM_ERROR_IMEI_NOT_MATCH", removeResults = setOf("DRM_ERROR_IMEI_NOT_MATCH"),
+        ))
+        assertTrue(preferNativeGalleryWidget(signatureMatches = true, providerOpenAllowed = null))
+        assertTrue(preferNativeGalleryWidget(signatureMatches = true, providerOpenAllowed = false))
+        assertTrue(preferNativeGalleryWidget(signatureMatches = false, providerOpenAllowed = true))
+        assertFalse(preferNativeGalleryWidget(signatureMatches = false, providerOpenAllowed = false))
+        assertFalse(preferNativeGalleryWidget(signatureMatches = false, providerOpenAllowed = null))
+
+        // Per-photo widget crop math, focal zoom anchoring, persistence, and drag reorder.
+        val centered = PhotoCrop().drawBounds(1000, 1000, 200f, 300f)
+        assertEquals(-50f, centered.left, 0.01f)
+        assertEquals(0f, centered.top, 0.01f)
+        assertEquals(300f, centered.width, 0.01f)
+        assertEquals(300f, centered.height, 0.01f)
+        val leftAligned = PhotoCrop(1f, 1f, 0f).drawBounds(1000, 1000, 200f, 300f)
+        assertEquals(0f, leftAligned.left, 0.01f)
+        val rightAligned = PhotoCrop(1f, -1f, 0f).drawBounds(1000, 1000, 200f, 300f)
+        assertEquals(200f, rightAligned.left + rightAligned.width, 0.01f)
+        val clamped = PhotoCrop(Float.NaN, 3f, -5f).normalized()
+        assertEquals(PhotoCrop(1f, 1f, -1f), clamped)
+
+        val panned = PhotoCrop().transform(1000, 1000, 200f, 300f, 1f, 25f, 0f, 100f, 150f)
+        assertEquals(1f, panned.scale, 0.001f)
+        assertEquals(0.5f, panned.offsetX, 0.001f)
+        assertEquals(0f, panned.offsetY, 0.001f)
+        val zoomed = PhotoCrop().transform(1000, 1000, 200f, 300f, 2f, 0f, 0f, 50f, 75f)
+        assertEquals(2f, zoomed.scale, 0.001f)
+        val beforeBounds = PhotoCrop().drawBounds(1000, 1000, 200f, 300f)
+        val afterBounds = zoomed.drawBounds(1000, 1000, 200f, 300f)
+        val imgAnchorXBefore = (50f - beforeBounds.left) / beforeBounds.width
+        val imgAnchorXAfter = (50f - afterBounds.left) / afterBounds.width
+        val imgAnchorYBefore = (75f - beforeBounds.top) / beforeBounds.height
+        val imgAnchorYAfter = (75f - afterBounds.top) / afterBounds.height
+        assertEquals(imgAnchorXBefore, imgAnchorXAfter, 0.002f)
+        assertEquals(imgAnchorYBefore, imgAnchorYAfter, 0.002f)
+        val zoomedOut = zoomed.transform(1000, 1000, 200f, 300f, 0.1f, 0f, 0f, 100f, 150f)
+        assertEquals(1f, zoomedOut.scale, 0.001f)
+        assertTrue(zoomedOut.offsetX in -1f..1f && zoomedOut.offsetY in -1f..1f)
+
+        val crops = listOf(PhotoCrop(1.75f, -0.4f, 0.6f), PhotoCrop())
+        val decoded = decodePhotoCrops(encodePhotoCrops(crops), 3)
+        assertEquals(3, decoded.size)
+        assertEquals(1.75f, decoded[0].scale, 0.001f)
+        assertEquals(-0.4f, decoded[0].offsetX, 0.001f)
+        assertEquals(0.6f, decoded[0].offsetY, 0.001f)
+        assertTrue(decoded[1].isDefault && decoded[2].isDefault)
+        assertEquals(listOf(PhotoCrop(), PhotoCrop()), decodePhotoCrops("corrupt", 2))
+
+        assertEquals(listOf("b", "c", "a"), listOf("a", "b", "c").movePhoto(0, 2))
+        assertEquals(listOf("c", "a", "b"), listOf("a", "b", "c").movePhoto(2, 0))
+        assertEquals(2, moveSelectedPhotoIndex(selected = 0, from = 0, to = 2))
+        assertEquals(0, moveSelectedPhotoIndex(selected = 1, from = 0, to = 2))
+        assertEquals(2, moveSelectedPhotoIndex(selected = 1, from = 2, to = 0))
         assertEquals(.78f, tabletWidgetScale(797f))
         assertEquals(.7875f, tabletWidgetScale(800f))
         assertEquals(.6125f, tabletWidgetScale(653f))
@@ -1581,6 +1659,25 @@ class WorkspaceTest {
         assertFalse(shouldCommitBack(145f, 3.25f, 160))
         assertTrue(shouldCommitBack(145f, 3.25f, 60))
         assertTrue(shouldCommitBack(180f, 3.25f, 400))
+        val back = BackMotionHistory()
+        back.reset(0)
+        back.add(156, 380f)
+        back.add(180, 438f)
+        back.add(236, 243f)
+        assertFalse(shouldCommitBack(243f, 3.25f, 236, back.velocity()))
+        back.add(340, 243f)
+        assertTrue(shouldCommitBack(243f, 3.25f, 340, back.velocity()))
+        assertFalse(shouldCommitBack(95f, 3.25f, 60, 1.67f))
+        assertTrue(shouldCommitBack(120f, 3.25f, 50, 2.27f))
+        back.reset(0)
+        back.add(500, 368f)
+        assertEquals(BackRelease.SIDEBAR, back.sidebarRelease(368f, 3.25f, split = true))
+        back.add(558, 508f)
+        assertEquals(BackRelease.BACK, back.sidebarRelease(508f, 3.25f, split = true))
+        back.add(638, 278f)
+        assertEquals(BackRelease.SIDEBAR, back.sidebarRelease(278f, 3.25f, split = false))
+        back.add(657, 233f)
+        assertEquals(BackRelease.CANCEL, back.sidebarRelease(233f, 3.25f, split = false))
         assertEquals(0f, predictiveBackProgress(-15f, 1200f), .0001f)
         assertEquals(.2f, predictiveBackProgress(240f, 1200f), .0001f)
         assertEquals(.25f, predictiveBackProgress(728f, 2912f), .0001f)
@@ -1906,10 +2003,11 @@ class WorkspaceTest {
         assertTrue(com.miui.home.recents.shouldAttachEdgeStubs(gestureNavigation = false, hasEdgeHold = true))
         assertFalse(com.miui.home.recents.shouldAttachEdgeStubs(gestureNavigation = false, hasEdgeHold = false))
 
-        assertFalse(com.miui.home.recents.edgeStubHidden(false, 0L, emptySet()))
-        assertTrue(com.miui.home.recents.edgeStubHidden(true, 0L, emptySet()))
-        assertTrue(com.miui.home.recents.edgeStubHidden(false, 64L, emptySet()))
-        assertTrue(com.miui.home.recents.edgeStubHidden(false, 0L, setOf("ime")))
+        for (flags in listOf(0L, 4L, 2048L, 1L shl 60, 1L shl 61)) {
+            assertFalse(com.miui.home.recents.edgeStubHidden(flags, emptySet()))
+            assertTrue(com.miui.home.recents.edgeStubHidden(flags or 64L, emptySet()))
+            assertTrue(com.miui.home.recents.edgeStubHidden(flags, setOf("ime")))
+        }
 
         // Standard portrait phone (1224x2912, density=3.25, statusBar=110): 21 dp wide, 2*sb .. h-29dp.
         val phonePortrait = com.miui.home.recents.edgeStubLayout(1224, 2912, 3.25f, 110)!!
@@ -2095,5 +2193,145 @@ class WorkspaceTest {
         assertFalse(swipe(drawer = false))
         assertFalse(swipe(desktop = true))
         assertFalse(swipe(endY = 2350f))
+    }
+
+    @Test
+    fun dropProjectionMatchesEditModePageScaleShiftAndRtl() {
+        val viewport = androidx.compose.ui.unit.IntSize(1224, 2912)
+        val slot = androidx.compose.ui.geometry.Rect(100f, 400f, 286f, 586f)
+        assertEquals(slot, com.miui.home.ui.desktopRectInRoot(slot, viewport, 1f, 0f, rtl = false))
+        val mirrored = com.miui.home.ui.desktopRectInRoot(slot, viewport, 1f, 0f, rtl = true)
+        assertEquals(1224f - 286f, mirrored.left, .001f)
+        assertEquals(1224f - 100f, mirrored.right, .001f)
+        assertEquals(slot.top, mirrored.top, .001f)
+
+        val scaled = com.miui.home.ui.desktopRectInRoot(slot, viewport, .85f, -120f, rtl = false)
+        assertEquals(612f + (100f - 612f) * .85f, scaled.left, .001f)
+        assertEquals(1456f + (400f - 1456f) * .85f - 120f, scaled.top, .001f)
+        assertEquals(slot.width * .85f, scaled.width, .001f)
+        assertEquals(slot.height * .85f, scaled.height, .001f)
+    }
+
+    @Test
+    fun invisibleGhostItemsNeverMergeIntoFoldersOrDisplaceVisibleIcons() {
+        val coolapk = item(1, 0, 0).copy(type = ItemType.DEEP_SHORTCUT)
+        val ghost = item(2, 1, 0) // Unavailable APP row occupying (1, 0)
+        val neighbor = item(3, 2, 0).copy(type = ItemType.DEEP_SHORTCUT)
+        val base = Workspace(phone, listOf(1L), listOf(coolapk, ghost, neighbor))
+        val state = HomeState(base)
+        val catalog = Catalog(emptyList())
+        val invisible = catalog.invisibleIds(state)
+        assertTrue(ghost.id in invisible)
+        assertFalse(coolapk.id in invisible)
+
+        // Moving Coolapk onto the ghost's cell must NOT create a folder or swap the ghost back into (0, 0).
+        val moved = base.move(coolapk.id, Cell(1, 1, 0), combine = true, invisible = invisible)
+        assertTrue(moved.items.none { it.isFolder })
+        assertEquals(Cell(1, 1, 0), moved.items.single { it.id == coolapk.id }.cell)
+        assertEquals(Cell(1, 2, 0), moved.items.single { it.id == neighbor.id }.cell)
+
+        // Extracting Coolapk from a legacy [Coolapk, Ghost] folder dissolves it; moving Coolapk back must stay a plain icon.
+        val folder = Item(10, "Folder", type = ItemType.FOLDER, cell = Cell(1, 1, 0))
+        val legacy = Workspace(
+            phone,
+            listOf(1L),
+            listOf(
+                folder,
+                coolapk.copy(cell = Cell(-1, 0, 0, folder.id)),
+                ghost.copy(cell = Cell(-1, 1, 0, folder.id)),
+            ),
+        )
+        val legacyState = HomeState(legacy)
+        assertTrue(catalog.isItemVisible(legacyState, folder))
+        val extracted = legacy.move(coolapk.id, Cell(1, 0, 0), combine = true, invisible = catalog.invisibleIds(legacyState))
+        assertTrue(extracted.items.none { it.isFolder })
+        assertEquals(Cell(1, 1, 0), extracted.items.single { it.id == ghost.id }.cell)
+        val movedBack = extracted.move(coolapk.id, Cell(1, 1, 0), combine = true, invisible = catalog.invisibleIds(HomeState(extracted)))
+        assertTrue(movedBack.items.none { it.isFolder })
+        assertEquals(Cell(1, 1, 0), movedBack.items.single { it.id == coolapk.id }.cell)
+
+        // A folder whose children are all invisible is hidden itself.
+        val ghostOnlyFolder = Workspace(
+            phone,
+            listOf(1L),
+            listOf(
+                folder,
+                item(20, 0).copy(cell = Cell(-1, 0, 0, folder.id)),
+                item(21, 1).copy(cell = Cell(-1, 1, 0, folder.id)),
+            ),
+        )
+        assertFalse(catalog.isItemVisible(HomeState(ghostOnlyFolder), folder))
+
+        // On a full single page, placing a visible icon over a retained ghost must not spawn an empty extra page.
+        val fullVisible = (0 until phone.columns * phone.rows).map { idx ->
+            item(100L + idx, idx % phone.columns, idx / phone.columns).copy(type = ItemType.DEEP_SHORTCUT)
+        }
+        val packed = Workspace(phone, listOf(1L), fullVisible + ghost.copy(cell = Cell(1, 0, 0)))
+            .arrange(invisible = setOf(ghost.id))
+        assertEquals(listOf(1L), packed.screens)
+    }
+
+    @Test
+    fun recentsTransitionStateMachineRecoversFromNonTaskMergesInterruptsAndStaleOverview() {
+        // Non-task merges while finishing must retry then force-finish instead of deadlocking Shell.
+        assertEquals(
+            com.miui.home.recents.NonTaskMergeAction.IGNORE,
+            com.miui.home.recents.nonTaskMergeAction(finishing = false, retries = 0),
+        )
+        assertEquals(
+            com.miui.home.recents.NonTaskMergeAction.RETRY_MERGE_FINISH,
+            com.miui.home.recents.nonTaskMergeAction(finishing = true, retries = 0),
+        )
+        assertEquals(
+            com.miui.home.recents.NonTaskMergeAction.RETRY_MERGE_FINISH,
+            com.miui.home.recents.nonTaskMergeAction(finishing = true, retries = 1),
+        )
+        assertEquals(
+            com.miui.home.recents.NonTaskMergeAction.FORCE_FINISH,
+            com.miui.home.recents.nonTaskMergeAction(finishing = true, retries = 2),
+        )
+
+        // Shell cancel back to app must close inline overview and must not fall back to showOverview.
+        val overviewGoal = com.miui.home.recents.SwipeUpTransition.Destination.OVERVIEW
+        val homeGoal = com.miui.home.recents.SwipeUpTransition.Destination.HOME
+        assertTrue(com.miui.home.recents.shouldCloseOverviewOnInterrupt(toHome = false, goal = overviewGoal, hadOverview = true))
+        assertTrue(com.miui.home.recents.shouldCloseOverviewOnInterrupt(toHome = true, goal = homeGoal, hadOverview = true))
+        assertFalse(com.miui.home.recents.shouldCloseOverviewOnInterrupt(toHome = true, goal = overviewGoal, hadOverview = true))
+        assertFalse(com.miui.home.recents.shouldCloseOverviewOnInterrupt(toHome = false, goal = overviewGoal, hadOverview = false))
+
+        assertFalse(
+            com.miui.home.recents.shouldFallbackOnInterrupt(
+                remote = false, wasFinishing = false, wasAttached = true, consumed = false, toHome = false, goal = overviewGoal,
+            ),
+        )
+        assertTrue(
+            com.miui.home.recents.shouldFallbackOnInterrupt(
+                remote = false, wasFinishing = false, wasAttached = false, consumed = false, toHome = false, goal = overviewGoal,
+            ),
+        )
+        assertTrue(
+            com.miui.home.recents.shouldFallbackOnInterrupt(
+                remote = false, wasFinishing = false, wasAttached = true, consumed = true, toHome = false, goal = overviewGoal,
+            ),
+        )
+        assertTrue(
+            com.miui.home.recents.shouldFallbackOnInterrupt(
+                remote = false, wasFinishing = false, wasAttached = true, consumed = false, toHome = true, goal = overviewGoal,
+            ),
+        )
+
+        // Inline overview must not be opened behind a focused external app when Launcher is transiently visible.
+        assertTrue(com.miui.home.recents.shouldUseInlineOverview(homeVisible = true, overviewFocused = true, externalAppForeground = false))
+        assertFalse(com.miui.home.recents.shouldUseInlineOverview(homeVisible = true, overviewFocused = false, externalAppForeground = true))
+        assertFalse(com.miui.home.recents.shouldUseInlineOverview(homeVisible = false, overviewFocused = false, externalAppForeground = false))
+
+        // External app detection distinguishes regular apps and home settings from Launcher/Recents/overlays.
+        val homePkg = "com.miui.home"
+        assertTrue(com.miui.home.recents.isExternalAppTask("com.miui.calculator", "com.miui.calculator.cal.CalculatorActivity", homePkg, 1, false))
+        assertTrue(com.miui.home.recents.isExternalAppTask(homePkg, "com.miui.home.settings.MiuiHomeSettingActivity", homePkg, 1, false))
+        assertFalse(com.miui.home.recents.isExternalAppTask(homePkg, "com.miui.home.launcher.Launcher", homePkg, 2, true))
+        assertFalse(com.miui.home.recents.isExternalAppTask(homePkg, "com.miui.home.recents.RecentsActivity", homePkg, 1, false))
+        assertFalse(com.miui.home.recents.isExternalAppTask("com.miui.personalassistant", "com.miui.personalassistant.Overlay", homePkg, 1, false))
+        assertFalse(com.miui.home.recents.isExternalAppTask("com.android.quicksearchbox", "com.android.quicksearchbox.SearchActivity", homePkg, 1, false))
     }
 }

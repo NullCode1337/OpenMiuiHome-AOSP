@@ -329,6 +329,8 @@
     <string name="edit_widget">Edit widget</string>
     <string name="widget_add_photo">Add photos</string>
     <string name="widget_photo_position">Photo %1$d of %2$d</string>
+    <string name="widget_photo_crop_hint">Drag or pinch to adjust framing</string>
+    <string name="widget_photo_reset_crop">Reset framing</string>
     <string name="extract_widget">Move out of stack</string>
     <string name="unstack">Unstack</string>
     <string name="next_widget">Next widget</string>
@@ -463,6 +465,23 @@
     <string name="ios_show_less">Show Less</string>
     <string name="ios_remove_from_home">Remove from Home Screen</string>
     <string name="ios_add_widget">Add Widget</string>
+    <string name="ios_customize">Customize</string>
+    <string name="ios_edit_wallpaper">Edit Wallpaper</string>
+    <string name="ios_edit_pages">Edit Pages</string>
+    <string name="ios_dim_wallpaper">Dim Wallpaper</string>
+    <string name="ios_icon_size_small">Small</string>
+    <string name="ios_icon_size_large">Large</string>
+    <string name="ios_style_default">Default</string>
+    <string name="ios_style_dark">Dark</string>
+    <string name="ios_style_clear">Clear</string>
+    <string name="ios_style_tinted">Tinted</string>
+    <string name="ios_variant_always">Always</string>
+    <string name="ios_variant_auto">Automatic</string>
+    <string name="ios_variant_light">Light</string>
+    <string name="ios_variant_dark">Dark</string>
+    <string name="ios_remove_page_title">Remove This Page?</string>
+    <string name="ios_remove_page_body">Apps on this page will continue to be available in your App Library.</string>
+    <string name="ios_remove_page_button">Remove</string>
     <string name="ios_delete_app">Delete App</string>
     <string name="ios_remove_named_item">Remove “%1$s”?</string>
     <string name="ios_badge_overflow" translatable="false">%1$s+</string>

@@ -222,8 +222,15 @@ private val windowingMode by lazy {
     runCatching { TaskInfo::class.java.getMethod("getWindowingMode") }.getOrNull()
 }
 
+private val activityTypeMethod by lazy {
+    runCatching { TaskInfo::class.java.getMethod("getActivityType") }.getOrNull()
+}
+
 internal fun TaskInfo.taskWindowingMode(): Int? =
     runCatching { windowingMode?.invoke(this) as? Int }.getOrNull()
+
+internal fun TaskInfo.taskActivityType(): Int? =
+    runCatching { activityTypeMethod?.invoke(this) as? Int }.getOrNull()
 
 internal fun ActivityManager.RunningTaskInfo.isFullscreenTask(): Boolean =
     taskWindowingMode()?.let { it == 1 } ?: true

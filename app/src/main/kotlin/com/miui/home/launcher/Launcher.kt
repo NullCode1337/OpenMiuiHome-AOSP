@@ -28,6 +28,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.ViewConfiguration
 import com.miui.home.recents.HomeTransitions
+import com.miui.home.recents.RecentsNavigation
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -135,6 +136,10 @@ open class Launcher : ComponentActivity() {
             home.apps.marketIcons.refresh()
             if (home.state.value?.laptop == true) home.desktopWindows.refresh()
             home.resumed = true
+            home.launcherFocused = hasWindowFocus()
+            if (home.launcherFocused && home.transitions.gestures?.active != true) {
+                RecentsNavigation.setRecentsBehindSystemBars(true)
+            }
             home.appDock?.onHome()
             consumeGridRequest()
             home.badgeStore.onAppResumed()
@@ -152,14 +157,21 @@ open class Launcher : ComponentActivity() {
         userPresent?.onPause()
         finishShadePull()
         search.pause()
-        if (primary) home.resumed = false
+        if (primary) {
+            home.resumed = false
+            home.launcherFocused = false
+        }
         assistant.state(1)
         super.onPause()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
+        if (primary) home.launcherFocused = hasFocus
         if (hasFocus) {
+            if (primary && home.transitions.gestures?.active != true) {
+                RecentsNavigation.setRecentsBehindSystemBars(true)
+            }
             if (primary && home.state.value?.iosHome != true) restoreIosGestureBarIfNeeded(window)
             userPresent?.show()
         } else {
@@ -215,6 +227,7 @@ open class Launcher : ComponentActivity() {
         search.state(0)
         if (primary && home.launcherWindow?.get() === window) {
             home.launcherWindow = null
+            home.launcherFocused = false
             home.visible.value = false
             home.wallpaperMotion.homeHidden()
             home.overviewMotion.close(animateWallpaper = false)

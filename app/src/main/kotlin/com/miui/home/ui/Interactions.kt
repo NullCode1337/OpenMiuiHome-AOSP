@@ -61,6 +61,7 @@ import com.miui.home.theme.ios.iosDragPeek
 import com.miui.home.theme.ios.trackIosSearch
 import com.miui.home.widget.SystemMaml
 import com.miui.home.widget.themePackage
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -68,7 +69,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-enum class Panel { NONE, SETTINGS, WIDGETS, PAGES, EFFECTS, DRAWER, SEARCH, SEARCH_MENU }
+enum class Panel { NONE, SETTINGS, WIDGETS, PAGES, EFFECTS, DRAWER, SEARCH, SEARCH_MENU, CUSTOMIZE }
 
 class DragSource(val entry: AppEntry, val shortcut: ShortcutInfo? = null, val icon: Bitmap? = null) {
     var bounds = Rect.Zero
@@ -79,14 +80,48 @@ data class Drag(val item: Item, val pointer: Offset, val grab: Offset, val bound
     val center get() = pointer - grab
 }
 
+internal data class SettlingDrop(
+    val drag: Drag,
+    val batch: Set<Long>,
+    val hiddenIds: Set<Long>,
+    val targetRect: Rect,
+    val targetId: Long?,
+    val startScale: Float,
+    val mergeInto: Boolean,
+    val predictedDisplacement: Map<Long, Cell>,
+    val folderTarget: Pair<Long, Int>? = null,
+    val baselineWorkspace: Workspace,
+    val expectsWorkspaceChange: Boolean,
+)
+
+/** Project a desktop slot rectangle through the edit-mode page transform into root pixels. */
+internal fun desktopRectInRoot(
+    slot: Rect,
+    viewport: IntSize,
+    scale: Float,
+    shiftY: Float,
+    rtl: Boolean = false,
+): Rect {
+    val left = if (rtl) viewport.width - slot.right else slot.left
+    val right = if (rtl) viewport.width - slot.left else slot.right
+    val cx = viewport.width * .5f
+    val cy = viewport.height * .5f
+    return Rect(
+        left = cx + (left - cx) * scale,
+        top = cy + (slot.top - cy) * scale + shiftY,
+        right = cx + (right - cx) * scale,
+        bottom = cy + (slot.bottom - cy) * scale + shiftY,
+    )
+}
+
 data class DropTarget(val cell: Cell, val partner: Long? = null) {
-    fun place(space: Workspace, source: Drag, selection: Set<Long>): Workspace {
-        if (source.source != null) return space.place(source.item, cell, partner != null)
+    fun place(space: Workspace, source: Drag, selection: Set<Long>, invisible: Set<Long> = emptySet()): Workspace {
+        if (source.source != null) return space.place(source.item, cell, partner != null, invisible)
         if (cell.container == HOTSEAT && partner != null) {
             val ids = if (source.item.id in selection) selection else setOf(source.item.id)
             return space.makeFolder(ids + partner, partner)
         }
-        return space.moveSelection(source.item.id, selection, cell, partner != null)
+        return space.moveSelection(source.item.id, selection, cell, partner != null, invisible)
     }
 }
 
@@ -107,8 +142,10 @@ class Interactions internal constructor(
     internal val mamlHosts = mutableMapOf<Long, SystemMaml.Host>()
     internal val displayedPhotos = mutableMapOf<Pair<Long, Int>, Pair<String?, Int>>()
     var editing by mutableStateOf(false)
+    internal var editMenuOpen by mutableStateOf(false)
+    internal var iosStylePreview by mutableStateOf<com.miui.home.theme.ios.IosIconStyleState?>(null)
     internal var dismissedSparePage by mutableStateOf(false)
-    internal val showsSparePage get() = draggingId != null || editing && !dismissedSparePage
+    internal val showsSparePage get() = draggingId != null || settlingDrop != null || editing && !dismissedSparePage
     internal val editZoom = EditZoom()
     internal val thumbnails = mutableStateMapOf<Long, Rect>()
     internal val thumbnailTarget by derivedStateOf {
@@ -125,6 +162,7 @@ class Interactions internal constructor(
         get() = openFolder
         set(value) {
             if (openFolder == value) return
+            settlingDrop = null
             outsideFolder = false
             folderZone?.finishRename?.invoke()
             folderChangeNanos = System.nanoTime()
@@ -143,9 +181,27 @@ class Interactions internal constructor(
     internal var menuAnchor by mutableStateOf<Item?>(null)
     var customize by mutableStateOf<Item?>(null)
     var drag by mutableStateOf<Drag?>(null)
+    internal var settlingDrop by mutableStateOf<SettlingDrop?>(null)
     internal var resizing by mutableStateOf<CornerResize?>(null)
     var pagingDrag by mutableStateOf(false)
     val draggingId by derivedStateOf { drag?.item?.id }
+    internal val activeDragId get() = draggingId ?: settlingDrop?.drag?.item?.id
+
+    internal fun isDragHidden(id: Long): Boolean {
+        val active = drag
+        if (active != null) {
+            return active.item.id == id || (active.item.id in selected && id in selected)
+        }
+        val settling = settlingDrop
+        return settling != null && id in settling.hiddenIds
+    }
+
+    internal fun activeDisplacement(space: Workspace): Map<Long, Cell> {
+        if (drag != null) return displacement
+        val settling = settlingDrop
+        if (settling != null && space === settling.baselineWorkspace) return settling.predictedDisplacement
+        return emptyMap()
+    }
     var folderZone: FolderDropZone? = null
     internal var outsideFolder by mutableStateOf(false)
         private set
@@ -176,7 +232,7 @@ class Interactions internal constructor(
     internal var externalDock = false
     lateinit var geometry: Geometry
     val inModal get() = stackPanel != null || menu != null || pendingRemoval != null || customize != null ||
-        panel != Panel.NONE || libraryOverlay
+        panel != Panel.NONE || libraryOverlay || editMenuOpen
     val canGoBack get() = drag != null || inModal || folderId != null || editing
     val launcherState get() = requireNotNull(home.state.value).let { state ->
         val apps = if (desktop != null) state.savedLayouts[LAPTOP_APPS] else null
@@ -340,6 +396,7 @@ class Interactions internal constructor(
         menu = null
         customize = null
         drag = null
+        settlingDrop = null
         resizing = null
         folderId = null
         drawerMenu = null
@@ -352,14 +409,18 @@ class Interactions internal constructor(
         widgetFilter = null
         selected = emptySet()
         editing = false
+        editMenuOpen = false
+        iosStylePreview = null
         workOnly = false
     }
 
     fun back() {
         when {
             pendingRemoval != null -> pendingRemoval = null
+            editMenuOpen -> editMenuOpen = false
             resizing != null -> resizing = null
             drag != null -> drag = null
+            settlingDrop != null -> settlingDrop = null
             customize != null -> customize = null
             stackPanel != null -> stackPanel?.close()
             menu != null -> menu = null
@@ -460,6 +521,7 @@ class Interactions internal constructor(
             val radius = geometry.icon * .5f
             Rect(down.x - radius, down.y - radius, down.x + radius, down.y + radius)
         }
+        settlingDrop = null
         drag = Drag(source.entry.item(-1), current, down - icon.center, icon, source)
         enteredFolderAt = null
     }
@@ -494,6 +556,8 @@ class Interactions internal constructor(
         val rect = currentBounds(item.id) ?: return
         menu = null
         menuAnchor = null
+        editMenuOpen = false
+        settlingDrop = null
         if (geometry.ios && !editing) edit(keepFolder = true)
         drag = Drag(item, current, down - rect.center, rect)
         enteredFolderAt = null
@@ -524,7 +588,9 @@ class Interactions internal constructor(
         if (overRemoveArea(point)) return null
         val state = launcherState
         val space = state.workspace
-        val dockCount = space.items.count { it.inDock && it.id != item.id }
+        val catalog = home.catalog.value
+        val hidden = catalog.hidden(state)
+        val dockCount = space.items.count { it.inDock && it.id != item.id && catalog.isItemVisible(state, it, hidden) }
         val hovered = geometry.target(point, page, dockCount, editing) ?: return null
         val calls = space.quickCallPage
         if (calls != null && (item.cell.screen == calls || hovered.screen == calls)) {
@@ -532,8 +598,13 @@ class Interactions internal constructor(
             return DropTarget(hovered, null)
         }
         val hit = if (hovered.container == HOTSEAT) {
-            space.items.firstOrNull { it.inDock && it.id != item.id && currentBounds(it.id)?.contains(point) == true }
-        } else space.items.firstOrNull { it.id != item.id && it.covers(hovered) }
+            space.items.firstOrNull {
+                it.inDock && it.id != item.id && catalog.isItemVisible(state, it, hidden) &&
+                    currentBounds(it.id)?.contains(point) == true
+            }
+        } else space.items.firstOrNull {
+            it.id != item.id && catalog.isItemVisible(state, it, hidden) && it.covers(hovered)
+        }
         // Use the original grid slot for hit testing while other icons make room.
         if (hit != null) {
             val rect = if (hit.inDock) currentBounds(hit.id) else geometry.slotBounds(hit, editing)
@@ -564,12 +635,14 @@ class Interactions internal constructor(
             displacement = emptyMap()
             return
         }
-        val layout = launcherState.workspace
-        val moved = target.place(layout, source, selected)
+        val state = launcherState
+        val layout = state.workspace
+        val invisible = home.catalog.value.invisibleIds(state)
+        val moved = target.place(layout, source, selected, invisible)
         val positions = moved.items.associate { it.id to it.cell }
         displacement = buildMap {
             for (item in layout.items) {
-                if (!item.onDesktop || item.id == source.item.id) continue
+                if (!item.onDesktop || item.id == source.item.id || item.id in invisible) continue
                 val next = positions[item.id] ?: continue
                 if (next.container == DESKTOP && next.screen == item.cell.screen && next != item.cell) put(item.id, next)
             }
@@ -585,18 +658,62 @@ class Interactions internal constructor(
         haptic()
     }
 
+    internal fun cancelDrag() {
+        val last = drag ?: return
+        val batch = selected
+        val hiddenIds = if (last.source != null) emptySet()
+            else if (last.item.id in batch) batch else setOf(last.item.id)
+        val scale = if (overRemoveArea(last.center)) .81f else 1.08f
+        val space = launcherState.workspace
+        settlingDrop = SettlingDrop(
+            drag = last,
+            batch = batch,
+            hiddenIds = hiddenIds,
+            targetRect = last.bounds,
+            targetId = last.item.id.takeIf { last.source == null },
+            startScale = scale,
+            mergeInto = false,
+            predictedDisplacement = emptyMap(),
+            baselineWorkspace = space,
+            expectsWorkspaceChange = false,
+        )
+        drag = null
+    }
+
+    private fun screenRectFor(item: Item, space: Workspace, rtl: Boolean): Rect {
+        if (item.inDock) {
+            val catalog = home.catalog.value
+            val state = launcherState.copy(workspace = space)
+            val dock = catalog.visibleChildren(state, HOTSEAT)
+            val index = dock.indexOfFirst { it.id == item.id }
+            if (index >= 0) {
+                val side = geometry.dockIcon(dock.size)
+                val cx = geometry.dockX(index, dock.size)
+                val raw = Rect(cx - side / 2f, geometry.dockY - side / 2f, cx + side / 2f, geometry.dockY + side / 2f)
+                return desktopRectInRoot(raw, geometry.size, 1f, 0f, rtl)
+            }
+        }
+        val slot = geometry.desktopBounds(item, geometry.showLabel(item))
+        val scale = if (desktop == null) editZoom.scale else 1f
+        val shift = if (desktop == null) editZoom.shift else 0f
+        return desktopRectInRoot(slot, geometry.size, scale, shift, rtl)
+    }
+
     fun drop(page: Long = activePage) {
         com.miui.home.MotionScene.Drop.start().use { commitDrop(page) }
     }
 
     private fun commitDrop(page: Long) {
         val last = drag ?: return
-        if (outsideFolder) folderId = null
+        val wasOutside = outsideFolder
+        if (wasOutside) folderId = null
         val batch = selected
         val target = dropTarget(page)
         val screen = thumbnailTarget
-        drag = null
+        val startScale = if (overRemoveArea(last.center)) .81f else 1.08f
         if (desktop == null && screen != null && last.source == null) {
+            drag = null
+            settlingDrop = null
             val ids = if (last.item.id in batch) batch else setOf(last.item.id)
             home.scope.launch {
                 val next = home.change { state ->
@@ -609,31 +726,103 @@ class Interactions internal constructor(
         }
         if (target == null) {
             if (desktop == null && folderId == null && overRemoveArea(last.center) && !last.item.isFolder && last.source == null) {
+                drag = null
+                settlingDrop = null
                 remove(if (last.item.id in batch) batch else setOf(last.item.id))
+            } else {
+                cancelDrag()
             }
             return
         }
+        val state = launcherState
+        val currentSpace = state.workspace
+        val invisible = home.catalog.value.invisibleIds(state)
+        val rtl = activity.resources.configuration.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL
+        val hiddenIds = if (last.source != null) emptySet()
+            else if (last.item.id in batch) batch else setOf(last.item.id)
+        val openFolderId = folderId
+        val insideOpenFolder = openFolderId != null && target.cell.container == openFolderId
+        val shortcut = last.source?.shortcut
+
+        val predicted = when {
+            desktop != null && target.cell.container == HOTSEAT -> currentSpace
+            shortcut != null -> currentSpace
+            else -> target.place(currentSpace, last, batch, invisible)
+        }
+        val movedPositions = predicted.items.associate { it.id to it.cell }
+        val predictedDisplacement = if (target.partner != null && !insideOpenFolder) emptyMap() else buildMap {
+            for (item in currentSpace.items) {
+                if (!item.onDesktop || item.id in hiddenIds || item.id in invisible) continue
+                val next = movedPositions[item.id] ?: continue
+                if (next.container == DESKTOP && next.screen == item.cell.screen && next != item.cell) put(item.id, next)
+            }
+        }
+        val folderSlotIndex = if (insideOpenFolder) {
+            folderZone?.takeIf { it.folder == openFolderId }?.index(last.center, last.item)
+        } else null
+        val mergeInto = !insideOpenFolder && target.partner != null && last.item.isShortcut
+        val placedItem = when {
+            last.source != null -> {
+                val oldIds = currentSpace.items.mapTo(hashSetOf()) { it.id }
+                predicted.items.lastOrNull { it.id !in oldIds && !it.isFolder }
+            }
+            else -> predicted.items.firstOrNull { it.id == last.item.id }
+        }
+        val partnerItem = target.partner?.let { id -> currentSpace.items.firstOrNull { it.id == id } }
+        val targetRect = when {
+            insideOpenFolder && folderSlotIndex != null ->
+                folderZone?.takeIf { it.folder == openFolderId }?.slotBoundsInRoot(folderSlotIndex, geometry.icon)
+                    ?: last.bounds
+            !insideOpenFolder && target.partner != null ->
+                currentBounds(target.partner) ?: partnerItem?.let { screenRectFor(it, currentSpace, rtl) } ?: last.bounds
+            placedItem != null && (placedItem.onDesktop || placedItem.inDock) ->
+                screenRectFor(placedItem, predicted, rtl)
+            shortcut != null && target.cell.container == DESKTOP ->
+                screenRectFor(last.item.copy(cell = target.cell), currentSpace, rtl)
+            else -> last.bounds
+        }
+        val targetId = when {
+            insideOpenFolder -> last.item.id.takeIf { last.source == null }
+            target.partner != null -> null
+            else -> placedItem?.id
+        }
+        val expectsChange = shortcut != null || predicted != currentSpace
+        settlingDrop = SettlingDrop(
+            drag = last,
+            batch = batch,
+            hiddenIds = hiddenIds,
+            targetRect = targetRect,
+            targetId = targetId,
+            startScale = startScale,
+            mergeInto = mergeInto,
+            predictedDisplacement = predictedDisplacement,
+            folderTarget = if (openFolderId != null && folderSlotIndex != null) openFolderId to folderSlotIndex else null,
+            baselineWorkspace = currentSpace,
+            expectsWorkspaceChange = expectsChange,
+        )
+        drag = null
+
         if (desktop != null) {
             if (target.cell.container == HOTSEAT) {
                 if (!last.item.isFolder) home.layout { workspace ->
                     if (workspace.items.any { it.inDock && it.intent == last.item.intent && it.profile == last.item.profile }) workspace
-                    else workspace.place(last.item, target.cell, false)
+                    else workspace.place(last.item, target.cell, false, invisible)
                 }
-            } else layout { target.place(it, last, batch) }
+            } else layout { target.place(it, last, batch, invisible) }
             return
         }
         val newPage = target.cell.screen.takeIf {
-            target.cell.container == DESKTOP && it == launcherState.workspace.nextScreen
+            target.cell.container == DESKTOP && it == currentSpace.nextScreen
         }
-        val shortcut = last.source?.shortcut
         if (shortcut != null) home.pinnedShortcuts.place(shortcut, target.cell, target.partner != null)
         else if (target.partner != null && last.item.isWidget) {
-            home.edit { state ->
-                val layout = target.place(state.workspace, last, batch)
-                val member = layout.items.firstOrNull { it.id == last.item.id } ?: return@edit state
-                state.copy(workspace = layout).selectStackWidget(member.cell.container, member.id)
+            home.edit { current ->
+                val currentInvisible = home.catalog.value.invisibleIds(current)
+                val layout = target.place(current.workspace, last, batch, currentInvisible)
+                val member = layout.items.firstOrNull { it.id == last.item.id } ?: return@edit current
+                current.copy(workspace = layout).selectStackWidget(member.cell.container, member.id)
             }
-        } else home.layout { target.place(it, last, batch) }
+        } else home.layout { target.place(it, last, batch, invisible) }
         if (newPage != null) home.scope.launch {
             if (newPage in home.load().workspace.screens) home.openPage.value = newPage
         }
@@ -685,12 +874,16 @@ class Interactions internal constructor(
             if (geometry.ios) return zone.memberAt(point)
             if (!zone.bounds.contains(zone.localPoint(point))) return null
         }
-        return launcherState.workspace.items.lastOrNull { item ->
+        val state = launcherState
+        val catalog = home.catalog.value
+        val hidden = catalog.hidden(state)
+        return state.workspace.items.lastOrNull { item ->
             val current = if (folder != null) item.cell.container == folder
                 else (item.inDock && (!editing || geometry.ios)) || item.onDesktop && item.cell.screen == activePage
-            current && (currentBounds(item.id)?.contains(point) == true ||
-                labels[item.id]?.takeIf { it.isAttached }?.boundsInRoot()?.contains(point) == true ||
-                item.isStack && item.onDesktop && !editing && geometry.cellBounds(item).contains(point))
+            current && catalog.isItemVisible(state, item, hidden) &&
+                (currentBounds(item.id)?.contains(point) == true ||
+                    labels[item.id]?.takeIf { it.isAttached }?.boundsInRoot()?.contains(point) == true ||
+                    item.isStack && item.onDesktop && !editing && geometry.cellBounds(item).contains(point))
         }
     }
 
@@ -1125,6 +1318,7 @@ fun Modifier.homeGestures(
                         released = true
                         val page = pageDrag.dropPage()
                         if (displaced || page != originalPage) state.drop(page)
+                        else if (state.drag != null) state.cancelDrag()
                         break
                     }
                 }
@@ -1132,7 +1326,7 @@ fun Modifier.homeGestures(
                 pageDrag.finish()
                 if (!released && state.menu == item) state.menu = null
                 state.holdingMenu = false
-                state.drag = null
+                if (state.drag != null) state.cancelDrag()
                 state.pagingDrag = false
                 state.displacement = emptyMap()
                 state.mergeTarget = null

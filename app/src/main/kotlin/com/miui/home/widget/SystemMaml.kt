@@ -364,7 +364,7 @@ internal class SystemMaml private constructor(
         val options = fields.map { option ->
             values[option.name]?.let { option.copy(selected = it) } ?: option
         }
-        if (options.any { it.editor?.editsPhotos == true }) {
+        if (options.any { it.editor?.editsPhotos == true } && !item.canUseNativeGalleryWidget(context)) {
             val photos = item.widgetPhotos(context)
             if (photos.isNotEmpty()) return Host(null, options, configFile, values, photos)
         }
@@ -399,7 +399,7 @@ internal class SystemMaml private constructor(
     inner class Host(
         private val root: Any?, val options: List<ThemeOption>,
         private val settings: File?, private val values: Map<String, String>,
-        val photos: List<Uri>,
+        val photos: List<WidgetPhoto>,
     ) {
         private var current: View? = null
         private var resumed: Boolean? = null
