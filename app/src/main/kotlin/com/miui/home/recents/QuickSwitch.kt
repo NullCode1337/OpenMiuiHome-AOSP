@@ -219,7 +219,7 @@ internal class QuickSwitch(private val service: Service, private val swipe: Swip
             delay(800)
             clear(active)
         }
-        return reuse
+        return true
     }
 
     private fun clear(active: SwitchPreview) {

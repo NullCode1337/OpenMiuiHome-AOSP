@@ -300,6 +300,7 @@ private fun Practice(
     lesson: Lesson, right: Boolean, hidden: Boolean, motion: PracticeMotion, close: () -> Unit, proceed: () -> Unit,
 ) {
     val view = LocalView.current
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     val density = LocalDensity.current.density
     LaunchedEffect(motion.tracking, motion.delta) {
         if (!motion.tracking || lesson != Lesson.RECENTS && lesson != Lesson.HOME) return@LaunchedEffect
@@ -318,7 +319,9 @@ private fun Practice(
         motion.settle.animateTo(1f, tween(duration, easing = FastOutSlowInEasing))
         if (motion.finished) {
             delay(if (lesson == Lesson.SWITCH) 300 else 1000)
-            proceed()
+            if (lifecycleOwner.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
+                proceed()
+            }
         } else {
             motion.delta = Offset.Zero
             motion.held = false

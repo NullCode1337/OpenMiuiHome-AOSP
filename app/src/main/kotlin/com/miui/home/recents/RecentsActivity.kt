@@ -1337,22 +1337,24 @@ half4 main(float2 p) {
 // TaskThumbnail rotates an old snapshot into the current display orientation
 // before cropping. Keep the hardware bitmap intact across orientation changes.
 private fun TaskPreview.shader(size: Size, displayRotation: Int, upright: Boolean = false): BitmapShader {
-    val landscape = size.width > size.height
-    val turn = if (freeform || upright || rotation == null || landscape == (bitmap.width > bitmap.height)) 0 else {
-        val delta = (rotation - displayRotation) and 3
-        when (delta) {
-            1 -> 90
-            3 -> -90
-            else -> 0
-        }
+    val delta = if (rotation == null) 0 else (rotation - displayRotation) and 3
+    val turn = if (freeform || upright || delta == 0) 0 else when (delta) {
+        1 -> 90
+        2 -> 180
+        3 -> -90
+        else -> 0
     }
-    val width = if (turn == 0) bitmap.width else bitmap.height
-    val height = if (turn == 0) bitmap.height else bitmap.width
+    val width = if (turn == 90 || turn == -90) bitmap.height else bitmap.width
+    val height = if (turn == 90 || turn == -90) bitmap.width else bitmap.height
     val scale = maxOf(size.width / width, size.height / height)
     val crop = Matrix().apply {
         if (turn != 0) {
             setRotate(turn.toFloat())
-            if (turn == 90) postTranslate(width.toFloat(), 0f) else postTranslate(0f, height.toFloat())
+            when (turn) {
+                90 -> postTranslate(width.toFloat(), 0f)
+                -90 -> postTranslate(0f, height.toFloat())
+                180 -> postTranslate(width.toFloat(), height.toFloat())
+            }
         }
         postScale(scale, scale)
         postTranslate((size.width - width * scale) / 2f, 0f)

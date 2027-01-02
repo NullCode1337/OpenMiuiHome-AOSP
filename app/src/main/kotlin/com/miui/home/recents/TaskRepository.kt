@@ -113,20 +113,24 @@ private fun launchLmoFreeformRoot(
 ): Boolean {
     if (!SAFE_COMPONENT_NAME.matches(packageName) || !SAFE_COMPONENT_NAME.matches(activityName)) return false
     val command = "am broadcast -a $LMO_FREEFORM_ACTION -p $LMO_FREEFORM_PACKAGE " +
-        "--es packageName $packageName --es activityName $activityName " +
+        "--es packageName '$packageName' --es activityName '$activityName' " +
         "--ei userId $userId --ei taskId $taskId"
     context.home.scope.launch(Dispatchers.IO) {
         runCatching {
             val process = ProcessBuilder("su", "-c", command)
                 .redirectErrorStream(true)
                 .start()
-            val finished = process.waitFor(3, TimeUnit.SECONDS)
-            if (!finished) {
-                process.destroyForcibly()
-                Log.w("HomeFreeform", "Root LMOFreeform broadcast timed out")
-            } else if (process.exitValue() != 0) {
-                val output = process.inputStream.bufferedReader().readText().trim()
-                Log.w("HomeFreeform", "Root LMOFreeform broadcast failed (${process.exitValue()}): $output")
+            try {
+                val finished = process.waitFor(3, TimeUnit.SECONDS)
+                if (!finished) {
+                    process.destroyForcibly()
+                    Log.w("HomeFreeform", "Root LMOFreeform broadcast timed out")
+                } else if (process.exitValue() != 0) {
+                    val output = process.inputStream.bufferedReader().use { it.readText().trim() }
+                    Log.w("HomeFreeform", "Root LMOFreeform broadcast failed (${process.exitValue()}): $output")
+                }
+            } finally {
+                process.inputStream.close()
             }
         }.onFailure {
             Log.w("HomeFreeform", "Failed to run root LMOFreeform broadcast", it)
@@ -719,7 +723,7 @@ class TaskRepository(private val context: Context) {
 
     @Suppress("DEPRECATION")
     private fun isPresent(task: RecentTask): Boolean =
-        manager.getRecentTasks(80, ActivityManager.RECENT_IGNORE_UNAVAILABLE).any {
+        manager.getRecentTasks(Int.MAX_VALUE, ActivityManager.RECENT_IGNORE_UNAVAILABLE).any {
             it.persistentId == task.id && (it.baseActivity ?: it.baseIntent.component)?.packageName == task.packageName &&
                 (taskUser?.getInt(it) ?: android.os.Process.myUid() / 100000) == task.userId
         }

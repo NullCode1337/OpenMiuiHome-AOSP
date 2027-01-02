@@ -27,9 +27,9 @@ import kotlinx.coroutines.launch
 // SystemUI addresses this component by its full name, including the package.
 class TouchInteractionService : Service() {
     private val gestures by lazy { NavigationGestures(this, ::openOverview) }
-    private var assistantEnabled = false
-    private var focusPackage: String? = null
-    private var disabled = 0
+    @Volatile private var assistantEnabled = false
+    @Volatile private var focusPackage: String? = null
+    @Volatile private var disabled = 0
     private var pendingOverview: Job? = null
 
     private val activityManager by lazy { getSystemService<ActivityManager>() }

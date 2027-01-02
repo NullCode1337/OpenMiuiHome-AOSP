@@ -960,9 +960,9 @@ class SwipeUpTransition(private val service: Service, private val showOverview: 
             releaseFlight()
             if (mini) bar.change(GestureBar.MINI)
             controller?.willFinishHome(mini)
-            RecentsNavigation.update(runner, RecentsNavigation.CLOSE)
-            app.wallpaperMotion.animateTo(WallpaperMotion.HOME)
             val finalGoal = if (mini) Destination.HOME else Destination.APP
+            RecentsNavigation.update(runner, if (finalGoal == Destination.APP) RecentsNavigation.OPEN else RecentsNavigation.CLOSE)
+            app.wallpaperMotion.animateTo(WallpaperMotion.HOME)
             destination = finalGoal
             val durationScale = app.state.value?.durationScale ?: 1f
             // Retarget the workspace spring at release. The dock's shade
@@ -1829,9 +1829,9 @@ class SwipeUpTransition(private val service: Service, private val showOverview: 
                 }
                 session = null
                 RecentsNavigation.update(runner, RecentsNavigation.IDLE)
-                if (destination == Destination.HOME || destination == Destination.OVERVIEW) {
-                    RecentsNavigation.setRecentsBehindSystemBars(true)
-                }
+                RecentsNavigation.setRecentsBehindSystemBars(
+                    destination == Destination.HOME || destination == Destination.OVERVIEW
+                )
             }
             clearDock()
             stopAnimator()
