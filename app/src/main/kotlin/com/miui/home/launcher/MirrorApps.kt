@@ -112,7 +112,9 @@ internal class MirrorApps(private val home: HomeApplication) {
     }
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action == PIN_CHANGED || intent.action == DEVICE_CHANGED) refresh()
+            if (intent.action != PIN_CHANGED && intent.action != DEVICE_CHANGED) return
+            if (sentFromUid != android.os.Process.SYSTEM_UID && sentFromPackage != PACKAGE) return
+            refresh()
         }
     }
 

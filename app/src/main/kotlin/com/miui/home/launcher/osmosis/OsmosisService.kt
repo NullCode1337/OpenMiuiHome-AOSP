@@ -27,7 +27,8 @@ class OsmosisTargetService : OsmosisService(source = false)
 
 abstract class OsmosisService(private val source: Boolean) : Service() {
     private val receiver = IBinderReceiver()
-    private val pending = ConcurrentHashMap<String, LayoutTransfer.Transfer>()
+    private data class Pending(val transfer: LayoutTransfer.Transfer, val time: Long)
+    private val pending = ConcurrentHashMap<String, Pending>()
     private lateinit var server: Server
 
     override fun onCreate() {
@@ -128,21 +129,22 @@ abstract class OsmosisService(private val source: Boolean) : Service() {
                     }
                     "ImportItem" -> {
                         val input = requireNotNull(headers.get(DESCRIPTOR))
+                        val now = android.os.SystemClock.elapsedRealtime()
+                        pending.entries.removeAll { now - it.value.time > PENDING_TTL_MS }
                         val bytes = ParcelFileDescriptor.AutoCloseInputStream(input).use { it.readNBytes(MAX_LAYOUT + 1) }
                         require(bytes.size in 1..MAX_LAYOUT)
                         require(pending.size < 8 || pending.containsKey(session))
-                        pending[session] = LayoutTransfer.parse(bytes)
+                        pending[session] = Pending(LayoutTransfer.parse(bytes), now)
                         byteArrayOf()
                     }
                     "ImportItemsDone" -> {
-                        val transfer = pending[session]
+                        val transfer = pending.remove(session)?.transfer
                         val success = transfer != null && completion == 1
                         if (transfer != null && success) {
                             home.change { state ->
                                 state.copy(workspace = LayoutTransfer.apply(transfer, state.workspace, home.catalog.value))
                             }
                         }
-                        pending.remove(session)
                         message { writeInt32(if (success) 1 else 3, 1) }
                     }
                     else -> byteArrayOf()
@@ -175,6 +177,7 @@ abstract class OsmosisService(private val source: Boolean) : Service() {
     companion object {
         private const val HOME_LAYOUT = 13
         private const val MAX_LAYOUT = 4 * 1024 * 1024
+        private const val PENDING_TTL_MS = 10 * 60 * 1000L
         private const val RESTORE_CERTIFICATE = "56BE132B780656FE2444CD34326EB5D7AAC91D2096ABF0FE673A99270622EC87"
         private val DESCRIPTOR = ParcelableUtils.metadataKey("pfd-keys-bin", ParcelFileDescriptor.CREATOR)
     }

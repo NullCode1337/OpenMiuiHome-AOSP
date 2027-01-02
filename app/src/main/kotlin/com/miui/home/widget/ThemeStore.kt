@@ -315,6 +315,7 @@ internal class ThemeStore(private val app: HomeApplication) {
         val updates = Channel<Int>(Channel.BUFFERED)
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
+                if (sentFromUid != android.os.Process.SYSTEM_UID && sentFromPackage != MARKET) return
                 if (intent.getStringExtra("onlineId") != product) return
                 if (version > 0 && intent.getIntExtra("version", version) < version) return
                 updates.trySend(intent.getIntExtra("state", -1))

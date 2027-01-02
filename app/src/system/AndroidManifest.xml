@@ -5,17 +5,6 @@
     <!-- System Home indexes activities, disabled system apps, widget providers and managed profiles. -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <permission android:name="com.android.launcher.permission.READ_SETTINGS" android:protectionLevel="signature|privileged" />
-    <permission android:name="com.android.launcher.permission.WRITE_SETTINGS" android:protectionLevel="signature|privileged" />
-    <permission
-        android:name="com.android.launcher.permission.INSTALL_SHORTCUT"
-        android:protectionLevel="normal"
-        tools:ignore="ReservedSystemPermission" />
-    <permission android:name="com.miui.home.launcher.permission.UNINSTALL_SHORTCUT" android:protectionLevel="normal" />
-    <permission android:name="com.miui.home.launcher.permission.INSTALL_WIDGET" android:protectionLevel="normal" />
-    <permission android:name="com.miui.home.launcher.permission.UNINSTALL_WIDGET" android:protectionLevel="normal" />
-    <permission android:name="com.miui.home.launcher.permission.REMOVE_WIDGET" android:protectionLevel="signature" />
-    <permission android:name="com.miui.home.launcher.permission.LOADING_STATUS" android:protectionLevel="normal" />
     <uses-permission android:name="android.permission.INTERNAL_SYSTEM_WINDOW" />
     <uses-permission android:name="android.permission.SYSTEM_APPLICATION_OVERLAY" />
     <uses-permission android:name="android.permission.INJECT_EVENTS" />
@@ -27,8 +16,6 @@
     <uses-permission android:name="android.permission.START_ACTIVITIES_FROM_BACKGROUND" />
     <uses-permission android:name="miui.permission.MIUI_FREEFORM_WINDOW" />
     <uses-permission android:name="com.libremobileos.permission.START_FREEFORM" />
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="miui.personalassistant.ACCESS_PROVIDER" />
     <uses-permission android:name="com.miui.personalassistant.permission.ACCESS_ACTIVITY" />

@@ -155,6 +155,7 @@ internal class ServiceDelivery(private val app: HomeApplication) {
         }
         val listener = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
+                if (sentFromUid != Process.SYSTEM_UID && sentFromPackage != "com.miui.personalassistant") return
                 // A broadcast invalidates the cache. Only the provider supplies executable content.
                 trySend(SystemClock.elapsedRealtime())
             }
