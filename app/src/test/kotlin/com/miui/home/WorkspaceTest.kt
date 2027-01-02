@@ -628,7 +628,6 @@ class WorkspaceTest {
     fun invalidOptionsAreRejectedAndSimpleModeRestoresThePreviousGrid() {
         val before = HomeState(Workspace(phone))
         assertNull(before.setting(Preference.GRID, "4x999"))
-        assertNull(before.setting(Preference.LOCK, "yes"))
         assertNull(before.setting(Preference.SCALE, "NaN"))
         assertNull(before.setting("invalid", ""))
         val simple = before.setting(Preference.MODE, "elderlyMan")!!
@@ -1103,8 +1102,6 @@ class WorkspaceTest {
         for (row in next) {
             assertEquals(row.cell.copy(y = row.cell.y + 2), widened.items.first { it.id == row.id }.cell)
         }
-        val locked = state.setting(Preference.LOCK, "true")!!
-        assertSame(locked, gesture.commit(locked))
         val moved = state.copy(workspace = state.workspace.move(30, Cell(1, 0, 4)))
         assertSame(moved, gesture.commit(moved))
         assertConsistent(widened)
@@ -2080,5 +2077,23 @@ class WorkspaceTest {
         assertFalse(com.miui.home.recents.NavOptions(actions, mapOf(com.miui.home.recents.NavTrigger.LONG_PRESS to assistant.id), hidden = true).allowsLongPress())
         assertFalse(com.miui.home.recents.NavOptions(actions, mapOf(com.miui.home.recents.NavTrigger.LONG_PRESS to "None"), hidden = true).allowsLongPress())
         assertTrue(com.miui.home.recents.NavOptions(actions, mapOf(com.miui.home.recents.NavTrigger.LONG_PRESS to assistant.id), hidden = false).allowsLongPress())
+    }
+
+    @Test
+    fun drawerSwipeIgnoresBottomNavigationInset() {
+        fun swipe(vertical: Boolean = true, drawer: Boolean = true, laptop: Boolean = false,
+                  desktop: Boolean = false, startY: Float = 2300f, endY: Float = 1900f) =
+            com.miui.home.ui.allowsDrawerSwipe(
+                vertical, drawer, laptop, desktop, Offset(100f, startY), Offset(100f, endY), 2465, 65,
+            )
+
+        assertTrue(swipe())
+        assertTrue(swipe(laptop = true, drawer = false))
+        assertFalse(swipe(startY = 2400f))
+        assertFalse(swipe(startY = 2420f))
+        assertFalse(swipe(vertical = false))
+        assertFalse(swipe(drawer = false))
+        assertFalse(swipe(desktop = true))
+        assertFalse(swipe(endY = 2350f))
     }
 }

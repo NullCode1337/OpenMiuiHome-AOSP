@@ -17,7 +17,6 @@
             "keys": [
                 "swipe_down_on_the_home_screen",
                 "fill_cells_of_uninstalled_apps",
-                "lock_home_screen_layout",
                 "don't_show_text",
                 "home_screen_layout"
             ]
@@ -91,10 +90,6 @@
             "name": "Fill cells of uninstalled apps",
             "purpose": "This function controls the filling logic of the empty slots on the home screen after an app is uninstalled. When enabled, the system will automatically move the subsequent app icons forward to fill the desktop cells left by the uninstalled app, keeping the icons arrangement neat; when disabled, the empty slots will be retained.",
             "hint": "Toggles whether empty icon slots are automatically filled after uninstalling an app."
-        },
-        "lock_home_screen_layout": {
-            "name": "Lock Home screen layout",
-            "purpose": "It is used to lock the positions of icons, folders and widgets, preventing accidental movement, and keeping the home screen layout fixed. It is suitable for scenarios where users pursue a neat interface or need to prevent children from performing accidental operations."
         },
         "don't_show_text": {
             "name": "Don't show text",

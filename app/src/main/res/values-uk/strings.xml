@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Шпалери</string>
     <string name="wallpaper_effect">Ефекти</string>
-    <string name="lock_layout">Захистити робочий стіл від змін</string>
-    <string name="locked">Робочий стіл заблоковано.</string>
     <string name="set_home_page">Встановити екран за замовчуванням</string>
     <string name="transition">Ефект зміни екранів</string>
     <string name="no_word">Не показувати текст</string>
@@ -91,7 +89,6 @@
     <string name="off">Вимк.</string>
     <string name="layout_title">Робочий стіл</string>
     <string name="grid">Вигляд робочого столу</string>
-    <string name="lock_full">Захистити робочий стіл від змін</string>
     <string name="all_no_word">Всюди</string>
     <string name="widget_no_word">На віджетах</string>
     <string name="search_min">Компактний пошук</string>

@@ -209,14 +209,13 @@ private fun ComponentActivity.pinPair(first: AppEntry, second: AppEntry, onFinis
     home.scope.launch {
         val saved = runCatching {
             home.change { state ->
-                if (state.locked || state.workspace.items.any { it.intent == item.intent }) return@change state
+                if (state.workspace.items.any { it.intent == item.intent }) return@change state
                 state.copy(workspace = state.workspace.add(item, home.activeScreen.value))
             }
         }.getOrNull()
         val page = saved?.workspace?.items?.find { it.intent == item.intent }?.cell?.screen
         withContext(Dispatchers.Main) {
             when {
-                saved?.locked == true -> home.toast(R.string.locked)
                 page == null -> home.toast(R.string.save_failed)
                 else -> {
                     home.openPage.value = page
@@ -746,7 +745,7 @@ private fun ComponentActivity.OverviewContent(
                             other.app?.let { AppIcon(it, 36.dp) }
                             Text(other.title, modifier = Modifier.weight(1f), fontSize = 16.sp, maxLines = 1,
                                 overflow = TextOverflow.Ellipsis)
-                            if (first.app != null && other.app != null && !state.locked) {
+                            if (first.app != null && other.app != null) {
                                 Icon(MiuixIcons.Symbol.Add.toImageVector(), stringResource(R.string.pin_pair, first.title, other.title),
                                     Modifier.size(44.dp).pressScale {
                                         pairing = null

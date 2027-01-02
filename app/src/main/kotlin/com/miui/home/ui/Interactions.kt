@@ -191,7 +191,7 @@ class Interactions internal constructor(
         val rtl = activity.resources.configuration.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL
         home.edit { state ->
             val apps = state.savedLayouts[LAPTOP_APPS] ?: return@edit state
-            if (!state.laptop || state.locked) return@edit state
+            if (!state.laptop) return@edit state
             val next = transform(apps).packApps(rtl)
             state.copy(savedLayouts = state.savedLayouts + (LAPTOP_APPS to next))
         }
@@ -205,7 +205,7 @@ class Interactions internal constructor(
                 val page = saved.workspace.items.firstOrNull { it.onDesktop && it.appKey() == key }?.cell?.screen
                 if (page != null) home.openPage.value = page
             }) { state ->
-                if (state.locked || state.layoutOverride == null || state.workspace.items.any { it.appKey() == key }) state
+                if (state.layoutOverride == null || state.workspace.items.any { it.appKey() == key }) state
                 else state.copy(workspace = state.workspace.add(item, state.workspace.screens.last()))
             }
             return
@@ -378,12 +378,9 @@ class Interactions internal constructor(
     fun edit(keepFolder: Boolean = false) {
         if (desktop != null) return
         if (activePage < 0L || launcherState.simple && com.miui.home.BuildConfig.FLAVOR == "system") return
-        if (launcherState.locked) home.toast(R.string.locked)
-        else {
-            if (!keepFolder) folderId = null
-            menu = null
-            editing = true
-        }
+        if (!keepFolder) folderId = null
+        menu = null
+        editing = true
     }
 
     fun openWidgetPicker() {
@@ -425,7 +422,6 @@ class Interactions internal constructor(
     }
 
     fun remove(ids: Set<Long>) {
-        if (launcherState.locked) return
         val pins = if (launcherState.drawer) emptyList() else launcherState.workspace.items
             .filter { it.id in ids }.mapNotNull { it.phonePin() }
         launcherState.workspace.items.filter { it.type == ItemType.PROGRESS && it.id in ids }
@@ -438,7 +434,7 @@ class Interactions internal constructor(
 
     internal fun requestRemoval(item: Item) {
         menu = null
-        if (!launcherState.locked) pendingRemoval = item
+        pendingRemoval = item
     }
 
     fun longPress(item: Item?) {
@@ -449,17 +445,13 @@ class Interactions internal constructor(
         if (item == null) home.haptics.play(HomeHaptics.Effect.EDIT) else haptic()
         if (item != null) {
             if (!editing) {
-                if (launcherState.locked && (item.isFolder || item.isWidget)) home.toast(R.string.locked)
-                else {
-                    menu = item
-                    menuAnchor = item
-                }
+                menu = item
+                menuAnchor = item
             }
         } else if (!editing) edit(keepFolder = true)
     }
 
     fun beginExternalDrag(source: DragSource, down: Offset, current: Offset) {
-        if (launcherState.locked) return
         val rect = source.bounds
         homePressed()
         menuAnchor = null
@@ -498,7 +490,7 @@ class Interactions internal constructor(
     }
 
     fun beginDrag(item: Item, down: Offset, current: Offset) {
-        if (launcherState.locked || launcherState.simple && item.isWidget) return
+        if (launcherState.simple && item.isWidget) return
         val rect = currentBounds(item.id) ?: return
         menu = null
         menuAnchor = null
@@ -608,7 +600,7 @@ class Interactions internal constructor(
             val ids = if (last.item.id in batch) batch else setOf(last.item.id)
             home.scope.launch {
                 val next = home.change { state ->
-                    if (state.locked) state else state.copy(workspace = state.workspace.moveToScreen(ids, screen))
+                    state.copy(workspace = state.workspace.moveToScreen(ids, screen))
                 }
                 if (screen in next.workspace.screens) home.openPage.value = screen
             }
@@ -637,7 +629,6 @@ class Interactions internal constructor(
         if (shortcut != null) home.pinnedShortcuts.place(shortcut, target.cell, target.partner != null)
         else if (target.partner != null && last.item.isWidget) {
             home.edit { state ->
-                if (state.locked) return@edit state
                 val layout = target.place(state.workspace, last, batch)
                 val member = layout.items.firstOrNull { it.id == last.item.id } ?: return@edit state
                 state.copy(workspace = layout).selectStackWidget(member.cell.container, member.id)
@@ -888,6 +879,12 @@ internal fun dampedPinchScale(zoom: Float): Float {
     return 1f + kotlin.math.sign(zoom - 1f) * .9f * resisted
 }
 
+internal fun allowsDrawerSwipe(
+    vertical: Boolean, drawer: Boolean, laptop: Boolean, hasDesktop: Boolean,
+    start: Offset, point: Offset, height: Int, navigation: Int,
+): Boolean = vertical && !hasDesktop && (drawer || laptop) && point.y < start.y &&
+    start.y < height - navigation
+
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 fun Modifier.homeGestures(
     state: Interactions, pager: PagerState, firstPage: Int, direction: Float, scope: CoroutineScope,
@@ -1039,7 +1036,7 @@ fun Modifier.homeGestures(
                         return@awaitEachGesture
                     }
                     val next = !editing && scale <= metrics.editScale
-                    if (next && !readyToEdit && !state.launcherState.locked) {
+                    if (next && !readyToEdit) {
                         state.home.haptics.play(HomeHaptics.Effect.EDIT)
                     }
                     readyToEdit = next
@@ -1170,8 +1167,10 @@ fun Modifier.homeGestures(
                 val canPullShade = vertical && state.activity.display?.displayId == android.view.Display.DEFAULT_DISPLAY &&
                     (state.launcherState.simple || state.launcherState.get(Preference.DOWN) == "notification_bar") &&
                     start.y < metrics.size.height - metrics.navigation
-                val canOpenDrawer = vertical && state.desktop == null &&
-                    (state.launcherState.drawer || state.launcherState.laptop) && point.y < start.y
+                val canOpenDrawer = allowsDrawerSwipe(
+                    vertical, state.launcherState.drawer, state.launcherState.laptop, state.desktop != null,
+                    start, point, metrics.size.height, metrics.navigation,
+                )
                 val swipe = if (canOpenDrawer) DrawerSwipe(start.y, down.uptimeMillis, state.drawerProgress, metrics) else null
                 if (swipe != null) {
                     currentEvent.changes.firstOrNull { it.id == down.id }?.let { swipe.update(state, it) }

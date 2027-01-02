@@ -76,7 +76,7 @@ class InstallShortcutReceiver : InstallReceiver() {
         val item = Item(0, name, target.toUri(0), ItemType.SHORTCUT, icon = icon?.compressed())
         app.change { state ->
             val duplicate = state.workspace.items.any { it.type == item.type && it.intent == item.intent }
-            if (state.locked || duplicate) return@change state
+            if (duplicate) return@change state
             val page = app.activeScreen.value.takeIf { it in state.workspace.screens } ?: state.workspace.defaultScreen
             var layout = state.workspace.add(item, page)
             val folder = when (request.getStringExtra("folder_position")) {
@@ -120,7 +120,7 @@ class InstallWidgetReceiver : InstallReceiver() {
         if (sender != null && sender != component.packageName && sender != "com.miui.personalassistant") return
         val manager = app.getSystemService<AppWidgetManager>() ?: return
         val info = manager.installedProviders.firstOrNull { it.provider == component } ?: return
-        if (app.load().simple || app.load().locked || app.load().workspace.items.any {
+        if (app.load().simple || app.load().workspace.items.any {
                 it.provider?.let(ComponentName::unflattenFromString) == component
             }) return
         val id = app.widgetHost.allocateAppWidgetId()
@@ -128,7 +128,7 @@ class InstallWidgetReceiver : InstallReceiver() {
             if (!manager.bindAppWidgetIdIfAllowed(id, info.profile, component, info.bindingOptions(app))) return
             val saved = app.change { state ->
                 val space = state.workspace
-                if (state.simple || state.locked || space.items.any { it.provider?.let(ComponentName::unflattenFromString) == component }) {
+                if (state.simple || space.items.any { it.provider?.let(ComponentName::unflattenFromString) == component }) {
                     return@change state
                 }
                 val (columns, rows) = info.homeSpan(space.grid, app)

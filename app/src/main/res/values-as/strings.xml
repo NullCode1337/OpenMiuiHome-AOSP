@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">ৱালপেপাৰ</string>
     <string name="wallpaper_effect">প্ৰভাৱসমূহ</string>
-    <string name="lock_layout">গৃহ স্ক্ৰীণ লেআউট লক কৰক</string>
-    <string name="locked">গৃহ স্ক্ৰীণ লেআউট অৱৰোধিত হৈছে।</string>
     <string name="set_home_page">ডিফ\'ল্ট স্ক্ৰীণ ছেট কৰক</string>
     <string name="transition">ৰূপান্তৰণ প্ৰভাৱসমূহ</string>
     <string name="no_word">পাঠ নেদেখুৱাব</string>
@@ -90,7 +88,6 @@
     <string name="off">অফ</string>
     <string name="layout_title">গৃহ স্ক্ৰীণ লেআউট</string>
     <string name="grid">গৃহ স্ক্ৰীণ লেআউট</string>
-    <string name="lock_full">গৃহ স্ক্ৰীণ লেআউট লক কৰক</string>
     <string name="all_no_word">যিকোনো ঠাইত</string>
     <string name="widget_no_word">ৱিজেটত</string>
     <string name="search_min">কমপেক্ট অনুসন্ধান</string>

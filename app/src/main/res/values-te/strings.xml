@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">వాల్‌పేపర్</string>
     <string name="wallpaper_effect">ప్రభావాలు</string>
-    <string name="lock_layout">హోమ్ స్క్రీన్ లేఅవుట్‌ని లాక్ చేయి</string>
-    <string name="locked">హోమ్ స్క్రీన్ లేఅవుట్ లాక్ అయింది.</string>
     <string name="set_home_page">డిఫాల్ట్ స్క్రీన్‌ని సెట్ చేయండి</string>
     <string name="transition">మార్పు ప్రభావాలు</string>
     <string name="no_word">టెక్స్ట్ చూపించవద్దు</string>
@@ -90,7 +88,6 @@
     <string name="off">ఆఫ్</string>
     <string name="layout_title">హోమ్ స్క్రీన్ లేఅవుట్</string>
     <string name="grid">హోమ్ స్క్రీన్ లేఅవుట్</string>
-    <string name="lock_full">హోమ్ స్క్రీన్ లేఅవుట్‌ని లాక్ చేయి</string>
     <string name="all_no_word">ఎక్కడైనా</string>
     <string name="widget_no_word">విడ్జెట్‌ల్లో</string>
     <string name="search_min">కాంపాక్ట్ సెర్చ్</string>

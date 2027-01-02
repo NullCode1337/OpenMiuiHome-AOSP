@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Tapety</string>
     <string name="wallpaper_effect">Efekty</string>
-    <string name="lock_layout">Uzamknout rozložení Domovské obrazovky</string>
-    <string name="locked">Rozložení Domovské obrazovky je uzamčeno.</string>
     <string name="set_home_page">Nastavit výchozí obrazovku</string>
     <string name="transition">Přechodové efekty</string>
     <string name="no_word">Nezobrazovat text</string>
@@ -90,7 +88,6 @@
     <string name="off">Vyp.</string>
     <string name="layout_title">Rozložení Domovské obrazovky</string>
     <string name="grid">Rozložení Domovské obrazovky</string>
-    <string name="lock_full">Uzamknout rozložení Domovské obrazovky</string>
     <string name="all_no_word">Kdekoli</string>
     <string name="widget_no_word">Na widgetech</string>
     <string name="search_min">Kompaktní vyhledávání</string>

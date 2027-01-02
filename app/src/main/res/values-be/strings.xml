@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Шпалеры</string>
     <string name="wallpaper_effect">Эфекты</string>
-    <string name="lock_layout">Заблакаваць стан галоўнага экрана</string>
-    <string name="locked">Стан галоўнага экрана заблакаваны.</string>
     <string name="set_home_page">Усталяваць пачатковы экран</string>
     <string name="transition">Эфекты змены экранаў</string>
     <string name="no_word">Не паказваць тэкст</string>
@@ -91,7 +89,6 @@
     <string name="off">Адкл.</string>
     <string name="layout_title">Выгляд Галоўнага экрана</string>
     <string name="grid">Выгляд працоўнага стала</string>
-    <string name="lock_full">Замацаваць выгляд галоўнага экрана</string>
     <string name="all_no_word">У любым месцы</string>
     <string name="widget_no_word">На віджэтах</string>
     <string name="search_min">Кампактны пошук</string>

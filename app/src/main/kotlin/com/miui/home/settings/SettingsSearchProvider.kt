@@ -29,7 +29,6 @@ class SettingsSearchProvider : HomeProvider() {
         add(R.string.grid)
         add(R.string.fill_gaps)
         add(R.string.down)
-        add(R.string.lock_full)
         add(R.string.double_tap)
         add(R.string.no_word)
         add(R.string.speed)

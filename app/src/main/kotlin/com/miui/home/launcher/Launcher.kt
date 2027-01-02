@@ -103,10 +103,6 @@ open class Launcher : ComponentActivity() {
         val preferences = launcherPreferences
         if (!preferences.getBoolean(PREVIEW_CELLS, false)) return
         preferences.edit().putBoolean(PREVIEW_CELLS, false).apply()
-        if (home.state.value?.locked == true) {
-            home.toast(R.string.locked)
-            return
-        }
         search.close()
         assistant.close()
         home.overviewMotion.close()
@@ -293,10 +289,7 @@ open class Launcher : ComponentActivity() {
         }
         home.scope.launch {
             runCatching {
-                val updated = home.change { state ->
-                    if (state.locked) state else state.setting(Preference.GRID, apply.toString()) ?: state
-                }
-                if (updated.locked) home.toast(R.string.locked)
+                home.change { state -> state.setting(Preference.GRID, apply.toString()) ?: state }
             }
                 .onFailure { home.toast(R.string.save_failed) }
             mainExecutor.execute { pickingGrid = false }

@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Fonas</string>
     <string name="wallpaper_effect">Efektai</string>
-    <string name="lock_layout">Įtvirtinti pagrindinio ekrano išdėstymą</string>
-    <string name="locked">Pagrindinio ekrano išdėstymas įtvirtintas.</string>
     <string name="set_home_page">Nustatyti numatytąjį ekraną</string>
     <string name="transition">Perėjimo efektai</string>
     <string name="no_word">Nerodyti teksto</string>
@@ -91,7 +89,6 @@
     <string name="off">Išjungta</string>
     <string name="layout_title">Pagrindinio ekrano išdėstymas</string>
     <string name="grid">Pagrindinio ekrano išdėstymas</string>
-    <string name="lock_full">Įtvirtinti pagrindinio ekrano išdėstymą</string>
     <string name="all_no_word">Bet kur</string>
     <string name="widget_no_word">Valdikliuose</string>
     <string name="search_min">Kompaktinė paieška</string>

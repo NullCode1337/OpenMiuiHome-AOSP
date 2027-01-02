@@ -145,7 +145,7 @@ private fun HomeApplication.applyProgress(
             }.mapTo(mutableSetOf()) { it.id }
             resolved.remove(obsolete, false)
         }
-        if (state.locked || !state.addsNewApps()) return@change updatedState
+        if (!state.addsNewApps()) return@change updatedState
         var workspace = updatedState.workspace
         for (pkg in accepted) {
             if (pkg !in titles && pkg !in icons) continue

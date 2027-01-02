@@ -11,7 +11,6 @@ object Preference {
     const val MODE = "launcher_mode"
     internal const val BEFORE_SIMPLE = "mode_before_simple"
     const val NO_WORD = "no_word_model"
-    const val LOCK = "lock_layout"
     const val FILL = "auto_fill_empty"
     const val DOUBLE_TAP = "double_tap_lock"
     const val DOUBLE_TAP_MODE = "double_tap_lock_mode"
@@ -51,7 +50,7 @@ object Preference {
         "1" to "slide", "2" to "fade", "3" to "carousel", "5" to "page",
         "7" to "stack", "8" to "rotate", "4" to "cube",
     )
-    val toolKeys = setOf(NO_WORD, FILL, LOCK, DOUBLE_TAP, GRID, UP, DOWN, ASSISTANT, MODE)
+    val toolKeys = setOf(NO_WORD, FILL, DOUBLE_TAP, GRID, UP, DOWN, ASSISTANT, MODE)
     val choices = mapOf(
         APPEARANCE to listOf("miuix", "ios"),
         MODE to listOf("desktop", "drawer", "elderlyMan"),
@@ -68,7 +67,7 @@ object Preference {
         FREEFORM_MODE to listOf("lmo", "lmo_root", "native"),
     )
     val toggles = mapOf(
-        LOCK to false, FILL to true, DOUBLE_TAP to false, ASSISTANT to true,
+        FILL to true, DOUBLE_TAP to false, ASSISTANT to true,
         DRAWER_CATEGORIES to true, SHOW_SUGGESTIONS to true, ADD_TO_HOME to true,
         COLOR_FILTER to false, COLOR_ANIMATION to false,
         BADGES to true, AUTO_SEARCH to false, MEMORY to false, LEGACY_WATERFALL to false,
@@ -142,7 +141,6 @@ data class HomeState(
     }
 
     val simple get() = mode == "elderlyMan"
-    val locked get() = enabled(Preference.LOCK)
     val maximumScale get() = when (workspace.grid.columns) {
         3 -> .72f
         4 -> .69f

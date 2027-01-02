@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">ფონი</string>
     <string name="wallpaper_effect">ეფექტები</string>
-    <string name="lock_layout">მთავარი ეკრანის დაბლოკვა</string>
-    <string name="locked">მთავარი ეკრანის ზედაპირი დაბლოკილია.</string>
     <string name="set_home_page">ძირითადი ეკრანის დაყენება</string>
     <string name="transition">გადასვლის ეფექტი</string>
     <string name="no_word">აღარ მაჩვენო ტექსტი</string>
@@ -90,7 +88,6 @@
     <string name="off">გამორთვა</string>
     <string name="layout_title">მთავარი ეკრანის ზედაპირი</string>
     <string name="grid">მთავარი ეკრანის ზედაპირი</string>
-    <string name="lock_full">მთავარი ეკრანის დაბლოკვა</string>
     <string name="all_no_word">ყველგან</string>
     <string name="widget_no_word">ვიჯეტებზე</string>
     <string name="search_min">კომპაქტური ძიება</string>

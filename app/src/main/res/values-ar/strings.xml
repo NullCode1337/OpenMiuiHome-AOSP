@@ -52,8 +52,6 @@
     <string name="dense_folder">ضخم</string>
     <string name="wallpaper">خلفية الشاشة</string>
     <string name="wallpaper_effect">تأثيرات</string>
-    <string name="lock_layout">قفل تنسيق الشاشة الرئيسية</string>
-    <string name="locked">تنسيق الشاشة الرئيسية مقفل.</string>
     <string name="set_home_page">تعيين الشاشة الإفتراضية</string>
     <string name="transition">تأثيرات التنقل</string>
     <string name="no_word">لا تظهر النص</string>
@@ -91,7 +89,6 @@
     <string name="off">متوقف</string>
     <string name="layout_title">تنسيق الشاشة الرئيسية</string>
     <string name="grid">تنسيق الشاشة الرئيسية</string>
-    <string name="lock_full">قفل تنسيق الشاشة الرئيسية</string>
     <string name="all_no_word">في أي مكان</string>
     <string name="widget_no_word">على الأدوات</string>
     <string name="search_min">بحث مدمج</string>

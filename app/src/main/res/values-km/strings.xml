@@ -52,8 +52,6 @@
     <string name="dense_folder">ធំខ្លាំងបន្ថែម</string>
     <string name="wallpaper">រូបផ្ទៃអេក្រង់</string>
     <string name="wallpaper_effect">បែបផែនរូបថត</string>
-    <string name="lock_layout">ចាក់សោប្លង់អេក្រង់ដើម</string>
-    <string name="locked">មាន​ការចាក់សោ​ប្លង់​​អេក្រង់ដើម។</string>
     <string name="set_home_page">ដាក់កំណត់អេក្រង់តាមលំនាំដើម</string>
     <string name="transition">បែបផែននៃការផ្លាស់ប្តូរ</string>
     <string name="no_word">កុំបង្ហាញអក្សរ</string>
@@ -91,7 +89,6 @@
     <string name="off">បិទ</string>
     <string name="layout_title">ប្លង់អេក្រង់ដើម</string>
     <string name="grid">ប្លង់អេក្រង់ដើម</string>
-    <string name="lock_full">ចាក់សោប្លង់អេក្រង់ដើម</string>
     <string name="all_no_word">គ្រប់កន្លែង</string>
     <string name="widget_no_word">នៅលើធាតុក្រាហ្វិក</string>
     <string name="search_min">ការស្វែងរកបង្រួម</string>

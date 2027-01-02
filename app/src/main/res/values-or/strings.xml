@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">ୱାଲ୍‌ପେପର୍‍</string>
     <string name="wallpaper_effect">ଇଫେକ୍ଟ</string>
-    <string name="lock_layout">ହୋମ୍‌ ସ୍କ୍ରିନ୍ ଲେଆଉଟ୍‌ ଲକ୍‍ କରନ୍ତୁ</string>
-    <string name="locked">ହୋମ୍‌ ସ୍କ୍ରିନ୍ ଲେଆଉଟ୍‌ ଲକ୍‌ ହୋଇଛି</string>
     <string name="set_home_page">ଡିଫଲ୍ଟ୍‌ ସ୍କ୍ରିନ୍ ସେଟ୍ କରନ୍ତୁ</string>
     <string name="transition">ଟ୍ରାଂଜିସନ ପ୍ରଭାବଗୁଡ଼ିକ</string>
     <string name="no_word">ଟେକ୍ସଟ ଦେଖାନ୍ତୁ ନାହିଁ</string>
@@ -90,7 +88,6 @@
     <string name="off">ବନ୍ଦ</string>
     <string name="layout_title">ହୋମ୍‌ ସ୍କ୍ରିନ୍ ଲେଆଉଟ୍‌</string>
     <string name="grid">ହୋମ୍‌ ସ୍କ୍ରିନ୍ ଲେଆଉଟ୍‌</string>
-    <string name="lock_full">ହୋମ୍‌ ସ୍କ୍ରିନ୍ ଲେଆଉଟ୍‌ ଲକ୍‍ କରନ୍ତୁ</string>
     <string name="all_no_word">ଯେ କୌଣସି ସ୍ଥାନରେ</string>
     <string name="widget_no_word">ୱିଜେଟରେ</string>
     <string name="search_min">କମ୍ପାକ୍ଟ ସର୍ଚ୍ଚ</string>

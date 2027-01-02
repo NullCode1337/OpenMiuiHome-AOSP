@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Fon rasmi</string>
     <string name="wallpaper_effect">Effektlar</string>
-    <string name="lock_layout">Bosh ekran tashqi ko‘rinishini qulflash</string>
-    <string name="locked">Bosh ekran ko‘rinishi qulflangan.</string>
     <string name="set_home_page">Birlamchi ekran</string>
     <string name="transition">O‘tkazish effektlari</string>
     <string name="no_word">Matn ko‘rsatilmasin</string>
@@ -90,7 +88,6 @@
     <string name="off">O‘chiq</string>
     <string name="layout_title">Bosh ekran tashqi ko‘rinishi</string>
     <string name="grid">Bosh ekran tori</string>
-    <string name="lock_full">O‘zgartirishni qulflash</string>
     <string name="all_no_word">Har qanday joyda</string>
     <string name="widget_no_word">Vidjetlarda</string>
     <string name="search_min">Kompakt qidiruv</string>

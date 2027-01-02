@@ -142,7 +142,6 @@ fun PagePicker(ui: Interactions, state: HomeState, catalog: Catalog, onPick: (Lo
         else space.reorderScreen(moved, target).screens
     }
     fun select(id: Long) {
-        if (state.locked) return
         ui.home.layout { if (id in it.screens) it.copy(defaultScreen = id) else it }
         ui.panel = Panel.NONE
         onPick(id)
@@ -171,8 +170,7 @@ fun PagePicker(ui: Interactions, state: HomeState, catalog: Catalog, onPick: (Lo
                             scaleX = 1.04f
                             scaleY = scaleX
                         }
-                    }.pointerInput(id, space.screens, state.locked) {
-                        if (state.locked) return@pointerInput
+                    }.pointerInput(id, space.screens) {
                         var start = Offset.Zero
                         var movement = Offset.Zero
                         detectDragGesturesAfterLongPress(
@@ -211,7 +209,7 @@ fun PagePicker(ui: Interactions, state: HomeState, catalog: Catalog, onPick: (Lo
                     Glass(Modifier.fillMaxSize(), radius = 22.dp, opacity = .24f, light = true, blur = 28.dp) {
                         PageContents(ui, state, catalog, id, Modifier.fillMaxSize().padding(
                             start = 13.dp, end = 13.dp, top = 11.dp, bottom = 29.dp)) { select(id) }
-                        if (!state.locked && space.canDeletePage(id)) {
+                        if (space.canDeletePage(id)) {
                             Icon(MiuixIcons.Symbol.Delete.toImageVector(), stringResource(R.string.delete_empty_page),
                                 Modifier.align(Alignment.Center).size(48.dp)
                                     .clickable { ui.home.layout { it.deleteEmptyPage(id) } }.padding(11.dp), tint = ink)

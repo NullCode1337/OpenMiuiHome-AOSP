@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Baggrundsbillede</string>
     <string name="wallpaper_effect">Effekter</string>
-    <string name="lock_layout">Lås startskærmlayout</string>
-    <string name="locked">Startskærmens layout er låst.</string>
     <string name="set_home_page">Indstil standardskærm</string>
     <string name="transition">Overgangseffekter</string>
     <string name="no_word">Vis ikke tekst</string>
@@ -91,7 +89,6 @@
     <string name="off">Deaktiveret</string>
     <string name="layout_title">Startskærmlayout</string>
     <string name="grid">Startskærmlayout</string>
-    <string name="lock_full">Lås startskærmlayout</string>
     <string name="all_no_word">Hvor som helst</string>
     <string name="widget_no_word">På widgets</string>
     <string name="search_min">Kompakt søgning</string>

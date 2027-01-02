@@ -52,8 +52,6 @@
     <string name="dense_folder">EEG</string>
     <string name="wallpaper">Papel de parede</string>
     <string name="wallpaper_effect">Efeitos</string>
-    <string name="lock_layout">Bloquear disposição do Ecrã inicial</string>
-    <string name="locked">A disposição do Ecrã inicial está bloqueada.</string>
     <string name="set_home_page">Definir como ecrã predefinido</string>
     <string name="transition">Efeitos de transição</string>
     <string name="no_word">Não mostrar texto</string>
@@ -90,7 +88,6 @@
     <string name="off">Desativado</string>
     <string name="layout_title">Disposição do Ecrã inicial</string>
     <string name="grid">Layout da Tela inicial</string>
-    <string name="lock_full">Bloquear layout da Tela inicial</string>
     <string name="all_no_word">Em qualquer lugar</string>
     <string name="widget_no_word">Nos widgets</string>
     <string name="search_min">Pesquisa compacta</string>

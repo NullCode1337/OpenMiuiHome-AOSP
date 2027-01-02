@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Ταπετσαρία</string>
     <string name="wallpaper_effect">Εφέ</string>
-    <string name="lock_layout">Διάταξη κλειδώματος Αρχικής οθόνης</string>
-    <string name="locked">Η διάταξη Αρχικής οθόνης είναι κλειδωμένη.</string>
     <string name="set_home_page">Ορισμός προεπιλεγμένης οθόνης</string>
     <string name="transition">Εφέ μετάβασης</string>
     <string name="no_word">Να μην εμφανίζεται κείμενο</string>
@@ -90,7 +88,6 @@
     <string name="off">Απενεργοποίηση</string>
     <string name="layout_title">Διάταξη Αρχικής οθόνης</string>
     <string name="grid">Διάταξη Αρχικής οθόνης</string>
-    <string name="lock_full">Διάταξη κλειδώματος Αρχικής οθόνης</string>
     <string name="all_no_word">Οπουδήποτε</string>
     <string name="widget_no_word">Στα γραφικά στοιχεία</string>
     <string name="search_min">Συμπαγής αναζήτηση</string>

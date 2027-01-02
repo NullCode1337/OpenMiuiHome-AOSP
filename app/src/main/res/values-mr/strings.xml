@@ -52,8 +52,6 @@
     <string name="dense_folder">सर्वात मोठे</string>
     <string name="wallpaper">वॉलपेपर</string>
     <string name="wallpaper_effect">इफेक्ट्स</string>
-    <string name="lock_layout">होम स्क्रीन लेआऊट लॉक करा</string>
-    <string name="locked">होम स्क्रीन लेआऊट लॉक केला आहे.</string>
     <string name="set_home_page">डिफॉल्ट स्क्रीन सेट करा</string>
     <string name="transition">संक्रमण परिणाम</string>
     <string name="no_word">मजकूर दाखवू नका</string>
@@ -91,7 +89,6 @@
     <string name="off">बंद</string>
     <string name="layout_title">होम स्क्रीन लेआऊट</string>
     <string name="grid">होम स्क्रीन लेआऊट</string>
-    <string name="lock_full">होम स्क्रीन लेआऊट लॉक करा</string>
     <string name="all_no_word">कोठेही</string>
     <string name="widget_no_word">विजेट्स वर</string>
     <string name="search_min">कॉम्पॅक्ट शोध</string>

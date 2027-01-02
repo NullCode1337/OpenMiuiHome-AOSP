@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">배경화면</string>
     <string name="wallpaper_effect">효과</string>
-    <string name="lock_layout">홈 화면 레이아웃 잠금</string>
-    <string name="locked">홈 화면 레이아웃 잠겨있습니다.</string>
     <string name="set_home_page">기본 화면 설정</string>
     <string name="transition">전환 효과</string>
     <string name="no_word">텍스트 표시하지 않기</string>
@@ -90,7 +88,6 @@
     <string name="off">꺼짐</string>
     <string name="layout_title">홈 화면 레이아웃</string>
     <string name="grid">홈 화면 레이아웃</string>
-    <string name="lock_full">홈 화면 레이아웃 잠금</string>
     <string name="all_no_word">전부</string>
     <string name="widget_no_word">위젯만</string>
     <string name="search_min">간단 검색</string>

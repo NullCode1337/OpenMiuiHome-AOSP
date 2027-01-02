@@ -87,7 +87,6 @@ class SystemPreferences(private val app: HomeApplication) {
         app.createDeviceProtectedStorageContext().getSharedPreferences("launcher_sharedpreference", Context.MODE_PRIVATE)
     }
     private val mapping = mapOf(
-        "miui_home_lock_screen_cells" to Preference.LOCK,
         "lock_screen_mode" to Preference.DOUBLE_TAP,
         "miui_recents_show_mem_info" to Preference.MEMORY,
         "miui_home_enable_auto_fill_empty_cells" to Preference.FILL,

@@ -139,10 +139,6 @@ internal class DesktopOrganizer(private val app: HomeApplication) {
             return@withLock
         }
         val initial = app.load()
-        if (action != RESET && initial.locked) {
-            app.toast(R.string.locked)
-            return@withLock
-        }
         preparing.emit(Unit)
         if (action == RESET) {
             restore()
@@ -153,7 +149,7 @@ internal class DesktopOrganizer(private val app: HomeApplication) {
         var first = false
         var applied = false
         val updated = app.change { state ->
-            if (state.locked || state.mode != initial.mode || state.workspace != initial.workspace) return@change state
+            if (state.mode != initial.mode || state.workspace != initial.workspace) return@change state
             val old = state.workspace
             val workspace = if (action == FILL_CURRENT) {
                 old.alignScreen(page.takeIf { it in old.screens } ?: old.defaultScreen, rtl)

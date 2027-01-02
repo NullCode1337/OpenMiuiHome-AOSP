@@ -23,7 +23,6 @@
     <string name="home_tool_choice">%1$s 不支援 %2$s。此裝置支援的選項：%3$s</string>
     <string name="home_tool_updated">已將 %1$s 設為 %2$s</string>
     <string name="home_tool_content_missing">請先從應用程式商店安裝內容中心</string>
-    <string name="home_tool_grid_locked">請先解除桌面配置鎖定，再變更格線配置</string>
     <string name="home_tool_grid_preview">已開啟預覽，請返回桌面選取格線配置</string>
     <string name="retry">重試</string>
     <string name="widget_verify_failed">無法驗證小工具，請從主題商店重新取得</string>
@@ -89,8 +88,6 @@
     <string name="wallpaper">桌布</string>
     <string name="wallpaper_effect">桌布效果</string>
     <string name="add_to_home">新增至桌面</string>
-    <string name="lock_layout">鎖定佈局</string>
-    <string name="locked">桌面配置已鎖定</string>
     <string name="select_count">已選取 %1$d 個項目</string>
     <string name="set_home_page">設定首頁</string>
     <string name="transition">翻頁效果</string>
@@ -145,7 +142,6 @@
     <string name="off">關</string>
     <string name="layout_title">桌面佈局</string>
     <string name="grid">桌面佈局規則</string>
-    <string name="lock_full">鎖定桌面佈局</string>
     <string name="all_no_word">全部無字</string>
     <string name="widget_no_word">僅小工具無字</string>
     <string name="search_min">極簡搜尋</string>

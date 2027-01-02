@@ -23,7 +23,6 @@
     <string name="home_tool_choice">参数值无效: %1$s 不支持值 %2$s，当前设备支持的选项为: %3$s</string>
     <string name="home_tool_updated">%1$s 已设置为 %2$s</string>
     <string name="home_tool_content_missing">内容中心未安装，请先前往应用商店安装内容中心</string>
-    <string name="home_tool_grid_locked">桌面布局已锁定，无法修改网格布局，请先解锁桌面布局</string>
     <string name="home_tool_grid_preview">已切换为桌面布局预览模式，请返回桌面选择网格布局</string>
     <string name="retry">重试</string>
     <string name="widget_verify_failed">小部件验证失败，请在主题商店重新获取</string>
@@ -89,8 +88,6 @@
     <string name="wallpaper">壁纸</string>
     <string name="wallpaper_effect">壁纸效果</string>
     <string name="add_to_home">添加到桌面</string>
-    <string name="lock_layout">锁定布局</string>
-    <string name="locked">桌面布局已锁定</string>
     <string name="select_count">已选择 %1$d 项</string>
     <string name="set_home_page">设置主屏</string>
     <string name="transition">翻页效果</string>
@@ -145,7 +142,6 @@
     <string name="off">关</string>
     <string name="layout_title">桌面布局</string>
     <string name="grid">桌面布局规则</string>
-    <string name="lock_full">锁定桌面布局</string>
     <string name="all_no_word">全部无字</string>
     <string name="widget_no_word">仅小部件无字</string>
     <string name="search_min">极简搜索</string>

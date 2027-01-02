@@ -147,6 +147,7 @@ class HomeDatabase(private val storage: Context) : SQLiteOpenHelper(storage, "op
                 while (cursor.moveToNext()) put(cursor.getString(0), cursor.getString(1))
             }
         }.toMutableMap()
+        preferences.remove("lock_layout")
         val requested = preferences.remove(Preference.GRID)?.let(Grid::parse) ?: return null
         val grid = gridForMode(requested, preferences[Preference.MODE])
         val defaultPage = preferences.remove(DEFAULT_SCREEN)?.toLongOrNull()

@@ -330,7 +330,7 @@ private fun Interactions.saveTheme(
         try {
             if (photos.isNotEmpty()) album = item.saveWidgetPhotos(app, photos)
             app.change { state ->
-                check(!state.locked && state.mode == mode)
+                check(state.mode == mode)
                 val layout = state.workspace
                 val original = layout.items.first {
                     it.id == item.id && it.widgetId == item.widgetId && it.profile == item.profile

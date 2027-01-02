@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">ವಾಲ್‌ಪೇಪರ್</string>
     <string name="wallpaper_effect">ಎಫೆಕ್ಟ್‌ಗಳು</string>
-    <string name="lock_layout">ಹೋಮ್‌ ಸ್ಕ್ರೀನ್‌ ಲೇಔಟ್‌ ಲಾಕ್ ಮಾಡು</string>
-    <string name="locked">ಮುಖಪುಟ ಲೇಔಟ್‌ ಲಾಕ್ ಮಾಡಿ.</string>
     <string name="set_home_page">ಡೀಫಾಲ್ಟ್ ಸ್ಕ್ರೀನ್‌ ಹೊಂದಿಸಿ</string>
     <string name="transition">ಪರಿವರ್ತನೆಗಳ ಎಫೆಕ್ಟ್‌ಗಳು</string>
     <string name="no_word">ಪಠ್ಯ ತೋರಿಸಬೇಡಿ</string>
@@ -90,7 +88,6 @@
     <string name="off">ಆಫ್</string>
     <string name="layout_title">ಹೋಮ್‌ ಸ್ಕ್ರೀನ್‌ ಲೇಔಟ್‌</string>
     <string name="grid">ಹೋಮ್‌ ಸ್ಕ್ರೀನ್‌ ಲೇಔಟ್‌</string>
-    <string name="lock_full">ಹೋಮ್‌ ಸ್ಕ್ರೀನ್‌ ಲೇಔಟ್‌ ಲಾಕ್ ಮಾಡು</string>
     <string name="all_no_word">ಎಲ್ಲಾದರೂ</string>
     <string name="widget_no_word">ವಿಜೆಟ್‌ಗಳಲ್ಲಿ</string>
     <string name="search_min">ಕಾಂಪ್ಯಾಕ್ಟ್‌ ಹುಡುಕಾಟ</string>

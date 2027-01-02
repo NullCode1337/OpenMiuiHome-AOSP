@@ -52,8 +52,6 @@
     <string name="dense_folder">Maksimaalne</string>
     <string name="wallpaper">Taustapilt</string>
     <string name="wallpaper_effect">Efektid</string>
-    <string name="lock_layout">Lukusta Koduekraani küljendus</string>
-    <string name="locked">Koduekraani küljendus on lukustatud.</string>
     <string name="set_home_page">Määra vaikimisi ekraan</string>
     <string name="transition">Üleminekuefektid</string>
     <string name="no_word">Ära näita teksti</string>
@@ -91,7 +89,6 @@
     <string name="off">Väljas</string>
     <string name="layout_title">Avakuva asetus</string>
     <string name="grid">Avakuva asetus</string>
-    <string name="lock_full">Lukusta avakuva paigutus</string>
     <string name="all_no_word">Igal pool</string>
     <string name="widget_no_word">Vidinatel</string>
     <string name="search_min">Kompaktne otsing</string>

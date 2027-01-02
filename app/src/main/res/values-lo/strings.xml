@@ -52,8 +52,6 @@
     <string name="dense_folder">ຂະໜາດໃຫຍ່</string>
     <string name="wallpaper">ພາບພື້ນຫຼັງ</string>
     <string name="wallpaper_effect">ເອັບເຟັກ</string>
-    <string name="lock_layout">ລັອກການຈັດວາງໜ້າຈໍຫຼັກ</string>
-    <string name="locked">ລັອກການຈັດວາງໜ້າຈໍຫຼັກໄວ້ແລ້ວ.</string>
     <string name="set_home_page">ຕັ້ງຄ່າເລີ່ມຕົ້ນໜ້າຈໍ</string>
     <string name="transition">ເອັບເຟັກການປ່ຽນ</string>
     <string name="no_word">ຢ່າສະແດງຂໍ້ຄວາມ</string>
@@ -90,7 +88,6 @@
     <string name="off">ປິດ</string>
     <string name="layout_title">ຮູບແບບການຈັດວາງໜ້າຈໍຫຼັກ</string>
     <string name="grid">ຮູບແບບການຈັດວາງໜ້າຈໍຫຼັກ</string>
-    <string name="lock_full">ລັອກການຈັດວາງໜ້າຈໍຫຼັກ</string>
     <string name="all_no_word">ທຸກບ່ອນ</string>
     <string name="widget_no_word">ເທິງ Widget</string>
     <string name="search_min">ຄົ້ນຫາກະທັດຮັດ</string>

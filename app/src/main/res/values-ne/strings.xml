@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">वालपेपर</string>
     <string name="wallpaper_effect">प्रभावहरू</string>
-    <string name="lock_layout">होम स्क्रिन सजावट लक गर्नुहोस्</string>
-    <string name="locked">होम स्क्रिन सजावट लक गरिएको छ।</string>
     <string name="set_home_page">पूर्वनिर्धारित स्क्रिन सेट गर्नुहोस्</string>
     <string name="transition">त्रान्जिसन प्रभावहरु</string>
     <string name="no_word">पाठ नदेखाउनुहोस्</string>
@@ -90,7 +88,6 @@
     <string name="off">अफ छ</string>
     <string name="layout_title">होम स्क्रिन लेआउट</string>
     <string name="grid">होम स्क्रिन सजावट</string>
-    <string name="lock_full">होम स्क्रिन सजावट लक गर्नुहोस्</string>
     <string name="all_no_word">जहाँ पनि</string>
     <string name="widget_no_word">विजेटमा</string>
     <string name="search_min">कम्प्याक्ट खोज</string>

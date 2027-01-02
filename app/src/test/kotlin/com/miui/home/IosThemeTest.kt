@@ -108,7 +108,6 @@ class IosThemeTest {
                 Preference.SPEED to "fast",
                 Preference.SEARCH to "false",
                 Preference.FILL to "true",
-                Preference.LOCK to "false",
             ),
         )
         assertEquals("miuix", initial.appearance)

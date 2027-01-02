@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Wallpaper</string>
     <string name="wallpaper_effect">Effetti</string>
-    <string name="lock_layout">Sakkar Il-firxa tal-iskrin Prinċipali</string>
-    <string name="locked">Il-firxa tal-iskrin prnċipali hi msakkra</string>
     <string name="set_home_page">Poġġi l-iskrin komuni</string>
     <string name="transition">Effetti tranżitorji</string>
     <string name="no_word">Turix il-kitba</string>
@@ -91,7 +89,6 @@
     <string name="off">Mitfi</string>
     <string name="layout_title">It-tqassim tal-iskrin priċipali</string>
     <string name="grid">Il-firxa tal-iskrin priċipali</string>
-    <string name="lock_full">Sakkar Il-firxa tal-iskrin Prinċipali</string>
     <string name="all_no_word">Kullimkien</string>
     <string name="widget_no_word">Fuq il-wiġits</string>
     <string name="search_min">Tiftixa mċekkna</string>

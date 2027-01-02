@@ -52,8 +52,6 @@
     <string name="dense_folder">توققۇز كاتەكچە</string>
     <string name="wallpaper">تەگلىك</string>
     <string name="wallpaper_effect">تەگلىك ئۈنۈمى</string>
-    <string name="lock_layout">ئورۇنلاشتۇرۇشنى قۇلۇپلاش</string>
-    <string name="locked">ئېكران قۇلۇپلاندى</string>
     <string name="set_home_page">باش ئېكران تەڭشەش</string>
     <string name="transition">بەت ئۆرۈش كۆرۈنىشى</string>
     <string name="no_word">خەتسىز ھالەت</string>
@@ -91,7 +89,6 @@
     <string name="off">تاقاش</string>
     <string name="layout_title">ئېكران ئورۇنلاشتۇرۇلىشى</string>
     <string name="grid">ئېكران ئورۇنلاشتۇرۇش قائىدىسى</string>
-    <string name="lock_full">ئېكران ئورۇنلاشتۇرۇلىشىنى قۇلۇپلاش</string>
     <string name="all_no_word">ھەممىسىدە خەت يوق</string>
     <string name="widget_no_word">پەقەت كىچىك دىتالدا خەت يوق</string>
     <string name="search_min">ئاددىي ئىزدەش</string>

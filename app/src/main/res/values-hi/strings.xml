@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">वॉलपेपर</string>
     <string name="wallpaper_effect">ईफेक्ट्स</string>
-    <string name="lock_layout">होम स्क्रीन लेआउट लॉक करें</string>
-    <string name="locked">होम स्क्रीन लेआउट लॉक है.</string>
     <string name="set_home_page">डिफ़ॉल्ट स्क्रीन सेट करें</string>
     <string name="transition">ट्रांजिशन ईफेक्ट्स</string>
     <string name="no_word">टेक्स्ट न दिखाएं</string>
@@ -90,7 +88,6 @@
     <string name="off">बंद</string>
     <string name="layout_title">होम स्क्रीन लेआउट</string>
     <string name="grid">होम स्क्रीन लेआउट</string>
-    <string name="lock_full">होम स्क्रीन लेआउट लॉक करें</string>
     <string name="all_no_word">कहीं भी</string>
     <string name="widget_no_word">विजेट में</string>
     <string name="search_min">संकुचित खोज</string>

@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">வால்பேப்பர்</string>
     <string name="wallpaper_effect">விளைவுகள்</string>
-    <string name="lock_layout">முகப்புத்திரை தளவமைப்பைப் பூட்டு</string>
-    <string name="locked">முகப்புத் திரை வடிவமைப்பு பூட்டப்பட்டுள்ளது.</string>
     <string name="set_home_page">இயல்புநிலை திரையை அமை</string>
     <string name="transition">மாறும் முறை விளைவுகள்</string>
     <string name="no_word">உரையைக் காண்பிக்காதே</string>
@@ -90,7 +88,6 @@
     <string name="off">முடக்கத்தில்</string>
     <string name="layout_title">முகப்பு திரை வடிவமைப்பு</string>
     <string name="grid">முகப்புத்திரை தளவமைப்பு</string>
-    <string name="lock_full">முகப்புத்திரை தளவமைப்பைப் பூட்டு</string>
     <string name="all_no_word">எல்லா இடத்திலும்</string>
     <string name="widget_no_word">விட்ஜெட்களில்</string>
     <string name="search_min">காம்பேக்ட் தேடல்</string>

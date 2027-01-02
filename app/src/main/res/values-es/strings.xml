@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Fondo de pantalla</string>
     <string name="wallpaper_effect">Efectos</string>
-    <string name="lock_layout">Bloquear diseño de Pantalla de inicio</string>
-    <string name="locked">El diseño de la Pantalla de inicio está bloqueado.</string>
     <string name="set_home_page">Establecer pantalla predeterminada</string>
     <string name="transition">Efectos de transición</string>
     <string name="no_word">No mostrar texto</string>
@@ -90,7 +88,6 @@
     <string name="off">Desactivado</string>
     <string name="layout_title">Diseño de Pantalla de inicio</string>
     <string name="grid">Diseño de Pantalla de inicio</string>
-    <string name="lock_full">Fijar el diseño de la pantalla de inicio</string>
     <string name="all_no_word">En ningún lugar</string>
     <string name="widget_no_word">En widgets</string>
     <string name="search_min">Búsqueda compacta</string>

@@ -199,7 +199,7 @@ class AssistantWidgets(private val launcher: Launcher) {
                     val item = runCatching { add(extras, finish = true) }.onFailure {
                         Log.w("HomeWidgets", "Cannot finish widget addition", it)
                     }.getOrNull()
-                    if (item == null) app.toast(if (app.load().locked) R.string.locked else R.string.save_failed)
+                    if (item == null) app.toast(R.string.save_failed)
                 } finally {
                     Binder.restoreCallingIdentity(token)
                 }
@@ -291,7 +291,6 @@ class AssistantWidgets(private val launcher: Launcher) {
 
     private fun place(extras: Bundle, event: MotionEvent? = null, stackId: Long? = null): Item? {
         val initial = app.load()
-        if (initial.locked) return null
         val candidate = candidate(initial.workspace, extras, event)
         val replaceId = extras.getInt("replace_widget_id", -1)
         val replaceType = extras.getInt("replace_widget_type", -1)
@@ -317,7 +316,7 @@ class AssistantWidgets(private val launcher: Launcher) {
             require(cards.size in 1..MAX_STACK_WIDGETS)
             val items = cards.map { data -> build(data, candidate, allocated, resources) }
             app.change { state ->
-                if (state.locked || state.mode != initial.mode) return@change state
+                if (state.mode != initial.mode) return@change state
                 val space = state.workspace
                 if (stackId != null) {
                     val widget = items.singleOrNull() ?: return@change state

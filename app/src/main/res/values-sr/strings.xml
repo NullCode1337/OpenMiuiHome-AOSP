@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Позадина</string>
     <string name="wallpaper_effect">Ефекти</string>
-    <string name="lock_layout">Закључај распоред Почетног екрана</string>
-    <string name="locked">Распоред Почетног екрана је закључан.</string>
     <string name="set_home_page">Постави задати екран</string>
     <string name="transition">Прелазни ефекти</string>
     <string name="no_word">Не приказуј текст</string>
@@ -90,7 +88,6 @@
     <string name="off">Иск</string>
     <string name="layout_title">Распоред Почетног екрана</string>
     <string name="grid">Распоред Почетног екрана</string>
-    <string name="lock_full">Закључај распоред Почетног екрана</string>
     <string name="all_no_word">Било где</string>
     <string name="widget_no_word">На виџетима</string>
     <string name="search_min">Компактна претрага</string>

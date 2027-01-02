@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Bifgarduubee</string>
     <string name="wallpaper_effect">Dhiibbaaa</string>
-    <string name="lock_layout">Teessuma baafata iskiriinii cufaa</string>
-    <string name="locked">Teessumni baafata iskiriinii cufaa dha.</string>
     <string name="set_home_page">Iskiriinii baramaa qindeessi</string>
     <string name="transition">Dhiibbaa ce’umsaa</string>
     <string name="no_word">Barreeffama hin agarsiisiin</string>
@@ -90,7 +88,6 @@
     <string name="off">Cufi</string>
     <string name="layout_title">Teessuma baafata iskiriinii</string>
     <string name="grid">Teessuma baafata iskiriinii</string>
-    <string name="lock_full">Teessuma baafata iskiriinii cufaa</string>
     <string name="all_no_word">Bakka kamittuu</string>
     <string name="widget_no_word">Wihjeetoota irra</string>
     <string name="search_min">Barbaacha gabaabaa</string>

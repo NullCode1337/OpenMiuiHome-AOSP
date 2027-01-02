@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Ekrāna tapete</string>
     <string name="wallpaper_effect">Efekti</string>
-    <string name="lock_layout">Bloķēt Sākuma ekrāna izkārtojumu</string>
-    <string name="locked">Sākuma ekrāna izkārtojums ir fiksēts.</string>
     <string name="set_home_page">Iestatīt noklusējuma ekrānu</string>
     <string name="transition">Pārejas efekti</string>
     <string name="no_word">Nerādīt tekstu</string>
@@ -90,7 +88,6 @@
     <string name="off">Izsl.</string>
     <string name="layout_title">Sākuma ekrāna izkārtojums</string>
     <string name="grid">Sākuma ekrāna izkārtojums</string>
-    <string name="lock_full">Bloķēt Sākuma ekrāna izkārtojumu</string>
     <string name="all_no_word">Jebkur</string>
     <string name="widget_no_word">Uz logrīkiem</string>
     <string name="search_min">Kompakta meklēšana</string>

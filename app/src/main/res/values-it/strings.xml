@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Sfondo</string>
     <string name="wallpaper_effect">Effetti</string>
-    <string name="lock_layout">Blocca la disposizione della schermata Home</string>
-    <string name="locked">La disposizione della schermata Home è bloccata.</string>
     <string name="set_home_page">Imposta la schermata predefinita</string>
     <string name="transition">Effetti di transizione</string>
     <string name="no_word">Non mostrare il testo</string>
@@ -90,7 +88,6 @@
     <string name="off">Disattiva</string>
     <string name="layout_title">Disposizione della schermata Home</string>
     <string name="grid">Disposizione della schermata Home</string>
-    <string name="lock_full">Blocca la disposizione della schermata Home</string>
     <string name="all_no_word">Ovunque</string>
     <string name="widget_no_word">Sui widget</string>
     <string name="search_min">Ricerca compatta</string>

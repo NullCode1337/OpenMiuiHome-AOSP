@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">බිතුපත</string>
     <string name="wallpaper_effect">බලපෑම්</string>
-    <string name="lock_layout">මුල් තිර පිරිසැලසුම අගුළු දමන්න</string>
-    <string name="locked">මුල් තිර පිරිසැලසුම අගුළු ලා ඇත.</string>
     <string name="set_home_page">පෙරනිමි තිරය සකසන්න</string>
     <string name="transition">සංක්‍රාන්ති බලපෑම්</string>
     <string name="no_word">පාඨ නොපෙන්වන්න</string>
@@ -90,7 +88,6 @@
     <string name="off">ක්‍රියා විරහිතයි</string>
     <string name="layout_title">මුල් තිර පිරිසැලසුම</string>
     <string name="grid">මුල් තිර පිරිසැලසුම</string>
-    <string name="lock_full">මුල් තිර පිරිසැලසුම අගුළුලන්න</string>
     <string name="all_no_word">ඕනෑම තැනක</string>
     <string name="widget_no_word">විජට්ටු සජීවයි</string>
     <string name="search_min">සංයුක්ත සෙවීම</string>

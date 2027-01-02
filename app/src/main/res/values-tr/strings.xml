@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Duvar kağıdı</string>
     <string name="wallpaper_effect">Efektler</string>
-    <string name="lock_layout">Ana ekran düzenini kilitle</string>
-    <string name="locked">Ana ekran düzeni kilitli.</string>
     <string name="set_home_page">Varsayılan ekranı ayarla</string>
     <string name="transition">Geçiş efektleri</string>
     <string name="no_word">Metni gösterme</string>
@@ -90,7 +88,6 @@
     <string name="off">Kapalı</string>
     <string name="layout_title">Ana ekran düzeni</string>
     <string name="grid">Ana ekran düzeni</string>
-    <string name="lock_full">Ana ekran düzenini kilitle</string>
     <string name="all_no_word">Herhangi bir yer</string>
     <string name="widget_no_word">Araçlarda</string>
     <string name="search_min">Kompakt arama</string>

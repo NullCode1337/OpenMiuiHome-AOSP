@@ -469,7 +469,6 @@ class HomeApplication : Application() {
     }
 
     fun layout(transform: (Workspace) -> Workspace) = edit { state ->
-        if (state.locked) return@edit state
         var layout = transform(state.workspace)
         val newFolders = layout.items.filter { item ->
             item.isFolder && item.title.isBlank() && state.workspace.items.none { it.id == item.id }

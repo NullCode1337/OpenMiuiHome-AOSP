@@ -256,7 +256,6 @@ internal class MirrorApps(private val home: HomeApplication) {
 
     fun remove(pins: List<PhonePin>, selection: Set<Long> = emptySet()) {
         worker.launch {
-            if (home.load().locked) return@launch
             val removed = pins.distinctBy { it.key }.filter { pin ->
                 call("removePinApp", pin.arguments())?.getInt("result", -1) == 0
             }.mapTo(mutableSetOf()) { it.key }

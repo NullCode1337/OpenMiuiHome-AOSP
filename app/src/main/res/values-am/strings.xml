@@ -52,8 +52,6 @@
     <string name="dense_folder">እጅግ በጣም ትልቅ</string>
     <string name="wallpaper">ዋልፔፐር</string>
     <string name="wallpaper_effect">ውጤቶች</string>
-    <string name="lock_layout">የመነሻ ማያ ገፅ አቀማመጥን ቆልፍ</string>
-    <string name="locked">የመነሻ ማያ ገፅ አቀማመጥ ተቆልፏል።</string>
     <string name="set_home_page">ነባሪ ማያ ገጽ አዘጋጅ</string>
     <string name="transition">የሽግግር ውጤቶች</string>
     <string name="no_word">ጽሑፍን አታሳይ</string>
@@ -90,7 +88,6 @@
     <string name="off">ጠፍቷል</string>
     <string name="layout_title">የመነሻ ማያ ገፅ አቀማመጥ</string>
     <string name="grid">የመነሻ ማያ ገፅ አቀማመጥ</string>
-    <string name="lock_full">የመነሻ ማያ ገፅ አቀማመጥን ቆልፍ</string>
     <string name="all_no_word">ማንኛውም ቦታ</string>
     <string name="widget_no_word">በመግብሮች ላይ</string>
     <string name="search_min">የተቀናጀ ፍለጋ</string>

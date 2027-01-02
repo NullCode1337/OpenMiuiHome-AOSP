@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Pamba ukuta</string>
     <string name="wallpaper_effect">Madhara</string>
-    <string name="lock_layout">Funga mpangilio wa Skrini ya kwanza</string>
-    <string name="locked">Mpangilio wa skrini ya kwanza umefungwa.</string>
     <string name="set_home_page">Weka skrini chaguomsingi</string>
     <string name="transition">Viboreshaji vya mpito</string>
     <string name="no_word">Usionyeshe maandishi</string>
@@ -90,7 +88,6 @@
     <string name="off">Kuzima</string>
     <string name="layout_title">Mpangilio wa skrini ya kwanza</string>
     <string name="grid">Mpangilio wa skrini ya kwanza</string>
-    <string name="lock_full">Funga mpangilio wa Skrini ya kwanza</string>
     <string name="all_no_word">Mahali popote</string>
     <string name="widget_no_word">Kwenye wijeti</string>
     <string name="search_min">Utafutaji mdogo</string>
