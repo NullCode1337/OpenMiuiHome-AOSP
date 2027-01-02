@@ -1082,11 +1082,21 @@ internal fun dampedPinchScale(zoom: Float): Float {
     return 1f + kotlin.math.sign(zoom - 1f) * .9f * resisted
 }
 
+internal fun bottomGestureSwipeInset(
+    navigation: Int, gestureNavigation: Boolean, largerHeight: Int, density: Float,
+): Int = if (gestureNavigation) {
+    maxOf(navigation, largerHeight.takeIf { it > 0 } ?: (80f * density).roundToInt())
+} else navigation
+
+internal fun isBottomGestureSwipe(
+    vertical: Boolean, start: Offset, point: Offset, height: Int, bottomInset: Int,
+): Boolean = vertical && point.y < start.y && start.y >= height - bottomInset
+
 internal fun allowsDrawerSwipe(
     vertical: Boolean, drawer: Boolean, laptop: Boolean, hasDesktop: Boolean,
-    start: Offset, point: Offset, height: Int, navigation: Int,
+    start: Offset, point: Offset, height: Int, bottomInset: Int,
 ): Boolean = vertical && !hasDesktop && (drawer || laptop) && point.y < start.y &&
-    start.y < height - navigation
+    start.y < height - bottomInset
 
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 fun Modifier.homeGestures(
@@ -1368,12 +1378,22 @@ fun Modifier.homeGestures(
                 return@awaitEachGesture
             }
             if (vertical || horizontal && start.x < 48.dp.toPx()) {
+                val resources = state.activity.resources
+                val largerGesture = runCatching {
+                    val id = resources.getIdentifier("navigation_bar_gesture_larger_height", "dimen", "android")
+                    if (id != 0) resources.getDimensionPixelSize(id) else 0
+                }.getOrDefault(0)
+                val bottomInset = bottomGestureSwipeInset(
+                    metrics.navigation, metrics.gestureNavigation, largerGesture, metrics.density,
+                )
+                // Bottom-edge upward gestures belong to the system home gesture area.
+                if (isBottomGestureSwipe(vertical, start, point, size.height, bottomInset)) return@awaitEachGesture
                 val canPullShade = vertical && state.activity.display?.displayId == android.view.Display.DEFAULT_DISPLAY &&
                     (state.launcherState.simple || state.launcherState.get(Preference.DOWN) == "notification_bar") &&
                     start.y < metrics.size.height - metrics.navigation
                 val canOpenDrawer = allowsDrawerSwipe(
                     vertical, state.launcherState.drawer, state.launcherState.laptop, state.desktop != null,
-                    start, point, metrics.size.height, metrics.navigation,
+                    start, point, size.height, bottomInset,
                 )
                 val swipe = if (canOpenDrawer) DrawerSwipe(start.y, down.uptimeMillis, state.drawerProgress, metrics) else null
                 if (swipe != null) {

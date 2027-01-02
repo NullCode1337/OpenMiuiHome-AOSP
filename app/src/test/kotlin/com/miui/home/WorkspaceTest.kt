@@ -2347,4 +2347,23 @@ class WorkspaceTest {
         assertFalse(swipe(desktop = true))
         assertFalse(swipe(endY = 2350f))
     }
+
+    @Test
+    fun bottomGestureAreaIgnoresUpwardSwipes() {
+        assertEquals(260, com.miui.home.ui.bottomGestureSwipeInset(65, true, 0, 3.25f))
+        assertEquals(260, com.miui.home.ui.bottomGestureSwipeInset(65, true, 260, 3.25f))
+        assertEquals(65, com.miui.home.ui.bottomGestureSwipeInset(65, false, 260, 3.25f))
+        assertTrue(com.miui.home.ui.isBottomGestureSwipe(
+            true, Offset(100f, 2300f), Offset(100f, 1900f), 2465, 260,
+        ))
+        assertFalse(com.miui.home.ui.isBottomGestureSwipe(
+            true, Offset(100f, 2100f), Offset(100f, 1900f), 2465, 260,
+        ))
+        assertFalse(com.miui.home.ui.isBottomGestureSwipe(
+            false, Offset(100f, 2300f), Offset(100f, 1900f), 2465, 260,
+        ))
+        assertFalse(com.miui.home.ui.isBottomGestureSwipe(
+            true, Offset(100f, 2300f), Offset(100f, 2350f), 2465, 260,
+        ))
+    }
 }

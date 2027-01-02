@@ -107,6 +107,7 @@ class Geometry internal constructor(
     val laptop = state.laptop && !secondary
     internal val tablet = !secondary && !state.simple && (laptop || padIcon != null)
     val ios = !secondary && state.iosHome
+    internal val gestureNavigation get() = !navButtons
     val iosLargeIcons = ios && state.enabled(Preference.IOS_LARGE_ICONS)
     private val half = split != null && size.width > size.height
     private val usableWidth = if (half) requireNotNull(split).bounds.width() else size.width
