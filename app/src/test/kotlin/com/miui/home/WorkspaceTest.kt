@@ -634,6 +634,18 @@ class WorkspaceTest {
     }
 
     @Test
+    fun layoutLockIsDisabledOutsideMiuiBuilds() {
+        assertTrue(layoutLocked(available = true, requested = true))
+        assertFalse(layoutLocked(available = true, requested = false))
+        assertFalse(layoutLocked(available = false, requested = true))
+
+        val locked = HomeState(Workspace(phone), preferences = mapOf(Preference.LOCK to "true"))
+        assertFalse(locked.locked)
+        assertEquals("false", locked.get(Preference.LOCK))
+        assertNull(locked.setting(Preference.LOCK, "true"))
+    }
+
+    @Test
     fun invalidOptionsAreRejectedAndSimpleModeRestoresThePreviousGrid() {
         val before = HomeState(Workspace(phone))
         assertNull(before.setting(Preference.GRID, "4x999"))
@@ -1112,8 +1124,6 @@ class WorkspaceTest {
         for (row in next) {
             assertEquals(row.cell.copy(y = row.cell.y + 2), widened.items.first { it.id == row.id }.cell)
         }
-        val locked = state.setting(Preference.LOCK, "true")!!
-        assertSame(locked, gesture.commit(locked))
         val moved = state.copy(workspace = state.workspace.move(30, Cell(1, 0, 4)))
         assertSame(moved, gesture.commit(moved))
         assertConsistent(widened)

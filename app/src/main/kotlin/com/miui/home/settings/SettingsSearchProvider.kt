@@ -4,6 +4,7 @@ import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
 import com.miui.home.R
+import com.miui.home.model.layoutLockAvailable
 import com.miui.home.provider.HomeProvider
 
 class SettingsSearchProvider : HomeProvider() {
@@ -29,7 +30,7 @@ class SettingsSearchProvider : HomeProvider() {
         add(R.string.grid)
         add(R.string.fill_gaps)
         add(R.string.down)
-        add(R.string.lock_full)
+        if (layoutLockAvailable) add(R.string.lock_full)
         add(R.string.double_tap)
         add(R.string.no_word)
         add(R.string.speed)

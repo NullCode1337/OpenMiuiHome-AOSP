@@ -366,7 +366,7 @@ fun QuickSettings(ui: Interactions, state: HomeState, pager: PagerState, first: 
                     onSelectedIndexChange = { ui.home.set(Preference.NO_WORD, choices[it]) },
                 )
                 ToggleSetting(state, Preference.FILL, R.string.fill_gaps)
-                ToggleSetting(state, Preference.LOCK, R.string.lock_layout)
+                if (layoutLockAvailable) ToggleSetting(state, Preference.LOCK, R.string.lock_layout)
             }
             PreferencesGroup {
                 Text(stringResource(R.string.more_settings), color = MiuixTheme.colorScheme.primary,

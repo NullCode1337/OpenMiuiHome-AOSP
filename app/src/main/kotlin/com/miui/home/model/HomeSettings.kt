@@ -58,7 +58,10 @@ object Preference {
         "1" to "slide", "2" to "fade", "3" to "carousel", "5" to "page",
         "7" to "stack", "8" to "rotate", "4" to "cube",
     )
-    val toolKeys = setOf(NO_WORD, FILL, LOCK, DOUBLE_TAP, GRID, UP, DOWN, ASSISTANT, MODE)
+    val toolKeys get() = buildSet {
+        addAll(listOf(NO_WORD, FILL, DOUBLE_TAP, GRID, UP, DOWN, ASSISTANT, MODE))
+        if (layoutLockAvailable) add(LOCK)
+    }
     val choices = mapOf(
         APPEARANCE to listOf("miuix", "ios"),
         MODE to listOf("desktop", "drawer", "elderlyMan"),
@@ -89,6 +92,11 @@ object Preference {
         IOS_DOCK_RECENTS to true, IOS_DOCK_LIBRARY to true,
     )
 }
+
+/** Layout locking is a MIUI feature; non-MIUI builds keep the setting but never lock the workspace. */
+internal val layoutLockAvailable: Boolean get() = miuiBuild
+
+internal fun layoutLocked(available: Boolean, requested: Boolean): Boolean = available && requested
 
 data class HomeState(
     val workspace: Workspace,
@@ -199,7 +207,7 @@ data class HomeState(
     }
 
     val simple get() = mode == "elderlyMan"
-    val locked get() = enabled(Preference.LOCK)
+    val locked get() = layoutLocked(layoutLockAvailable, enabled(Preference.LOCK))
     val maximumScale get() = when (workspace.grid.columns) {
         3 -> .72f
         4 -> .69f
@@ -231,6 +239,7 @@ data class HomeState(
 
     fun get(key: String): String {
         if (key == Preference.GRID) return workspace.grid.toString()
+        if (key == Preference.LOCK && !layoutLockAvailable) return "false"
         return preferences[key] ?: when (key) {
             Preference.RECENTS -> "stack"
             Preference.DRAWER_SCROLL -> "letters"
@@ -292,6 +301,7 @@ data class HomeState(
         if (layoutOverride != null && (key == Preference.MODE || key == Preference.APPEARANCE || key == Preference.GRID)) {
             return primaryLayout().setting(key, value)
         }
+        if (key == Preference.LOCK && !layoutLockAvailable) return null
         if (laptop && (key == Preference.MODE || key == Preference.GRID)) return null
         if (key !in Preference.toggles && key !in Preference.choices && key !in setOf(
                 Preference.GRID, Preference.SCALE, Preference.DRAWER_ALPHA,

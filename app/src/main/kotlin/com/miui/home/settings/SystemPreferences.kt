@@ -17,6 +17,7 @@ import com.miui.home.model.Preference
 import com.miui.home.model.foldableDevice
 import com.miui.home.model.internationalBuild
 import com.miui.home.model.isLauncherTablet
+import com.miui.home.model.miuiBuild
 import com.miui.home.model.populateLaptop
 import com.miui.home.model.tabletGrid
 import com.miui.home.model.tabletLayout
@@ -86,19 +87,19 @@ class SystemPreferences(private val app: HomeApplication) {
     private val launcherPrefs by lazy {
         app.createDeviceProtectedStorageContext().getSharedPreferences("launcher_sharedpreference", Context.MODE_PRIVATE)
     }
-    private val mapping = mapOf(
-        "miui_home_lock_screen_cells" to Preference.LOCK,
-        "lock_screen_mode" to Preference.DOUBLE_TAP,
-        "miui_recents_show_mem_info" to Preference.MEMORY,
-        "miui_home_enable_auto_fill_empty_cells" to Preference.FILL,
-        OPEN_PA_KEY to Preference.ASSISTANT,
-        "com.miui.home.preferences.launcher_slideup_gesture" to Preference.UP,
-        "com.miui.home.preferences.launcher_pulldown_gesture" to Preference.DOWN,
-        Preference.SEARCH to Preference.SEARCH,
-        Preference.DOCK_ASSISTANT to Preference.DOCK_ASSISTANT,
-        Preference.DOCK_SEARCH to Preference.DOCK_SEARCH,
-        Preference.SPEED to Preference.SPEED
-    )
+    private val mapping = buildMap {
+        if (miuiBuild) put("miui_home_lock_screen_cells", Preference.LOCK)
+        put("lock_screen_mode", Preference.DOUBLE_TAP)
+        put("miui_recents_show_mem_info", Preference.MEMORY)
+        put("miui_home_enable_auto_fill_empty_cells", Preference.FILL)
+        put(OPEN_PA_KEY, Preference.ASSISTANT)
+        put("com.miui.home.preferences.launcher_slideup_gesture", Preference.UP)
+        put("com.miui.home.preferences.launcher_pulldown_gesture", Preference.DOWN)
+        put(Preference.SEARCH, Preference.SEARCH)
+        put(Preference.DOCK_ASSISTANT, Preference.DOCK_ASSISTANT)
+        put(Preference.DOCK_SEARCH, Preference.DOCK_SEARCH)
+        put(Preference.SPEED, Preference.SPEED)
+    }
     private val drawerPrefs by lazy {
         app.createDeviceProtectedStorageContext().getSharedPreferences("allapps", Context.MODE_PRIVATE)
     }
