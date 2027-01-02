@@ -430,6 +430,14 @@ class HomeDatabase(private val storage: Context) : SQLiteOpenHelper(storage, "op
     }
 
     private fun SQLiteDatabase.writeChanges(before: HomeState?, after: HomeState) {
+        if (before == null) {
+            delete("favorites", null, null)
+            delete("screens", null, null)
+            delete("saved_layouts", null, null)
+            delete("saved_screens", null, null)
+            delete("saved_favorites", null, null)
+            delete("options", null, null)
+        }
         if (before?.savedLayouts != after.savedLayouts) {
             saveInactiveLayouts(before?.savedLayouts.orEmpty(), after.savedLayouts)
         }

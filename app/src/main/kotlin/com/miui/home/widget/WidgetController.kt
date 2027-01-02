@@ -579,7 +579,7 @@ fun HostedWidget(
         val blur = material.enabled && supportsBlur
         if (metadata != null || supportsBlur) androidx.compose.runtime.LaunchedEffect(item.widgetId, info, material, supportsBlur) {
             val app = context.home
-            app.scope.launch {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 runCatching { app.widgetMaterials.sync(item.widgetId, info, supportsBlur) }
                     .onFailure { android.util.Log.w("HomeWidgets", "Cannot synchronize widget material", it) }
             }

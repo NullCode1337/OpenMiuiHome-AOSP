@@ -240,6 +240,7 @@ private fun WorkspaceSurface(
         else -> 0
     }
     val pager = rememberPagerState(initialPage = defaultPage) { count }
+    val pagerAnchor = remember { mutableStateOf(offset to visibleScreens) }
     val fling = remember(pager, metrics.unit) { WorkspaceFling(pager, metrics.unit) }
     val page = visibleScreens.getOrNull(pager.currentPage - offset) ?: if (pager.currentPage < offset) -1L else space.nextScreen
     LaunchedEffect(ui.editing) {
@@ -596,6 +597,14 @@ private fun WorkspaceSurface(
     }
     LaunchedEffect(space.defaultScreen, state.mode) {
         pager.scrollToPage(defaultPage.coerceIn(0, count - 1))
+    }
+    LaunchedEffect(offset, visibleScreens) {
+        val (oldOffset, oldScreens) = pagerAnchor.value
+        val currentScreen = oldScreens.getOrNull(pager.currentPage - oldOffset)
+        pagerAnchor.value = offset to visibleScreens
+        val index = visibleScreens.indexOf(currentScreen)
+        val target = (if (index >= 0) index + offset else defaultPage).coerceIn(0, count - 1)
+        if (pager.currentPage != target) pager.scrollToPage(target)
     }
     LaunchedEffect(count) {
         if (count > 0 && pager.currentPage >= count) {

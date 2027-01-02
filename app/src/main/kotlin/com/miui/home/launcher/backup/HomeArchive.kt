@@ -180,6 +180,7 @@ internal class HomeArchive(private val context: Context) : AutoCloseable {
                 if (!ICON.matches(file.name) || file.nameWithoutExtension !in packages) continue
                 val icons = File(storage.cacheDir, "restore_icons")
                 runCatching {
+                    icons.deleteRecursively()
                     icons.mkdirs()
                     file.copyTo(File(icons, file.name), overwrite = true)
                 }.onFailure { android.util.Log.d("HomeArchive", "Optional icon unavailable") }

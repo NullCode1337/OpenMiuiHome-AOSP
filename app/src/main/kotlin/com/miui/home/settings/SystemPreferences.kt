@@ -226,7 +226,17 @@ class SystemPreferences(private val app: HomeApplication) {
                 if (!item.isFolder) continue
                 val key = predictionKey(item.id)
                 if (key !in preferences && stock.contains(key)) {
-                    preferences[key] = stock.all[key].toString()
+                    val value = when (val raw = stock.all[key]) {
+                        is Boolean -> if (raw) "1" else "0"
+                        is Number -> if (raw.toInt() != 0) "1" else "0"
+                        is String -> when (raw.lowercase()) {
+                            "true", "1" -> "1"
+                            "false", "0" -> "0"
+                            else -> raw
+                        }
+                        else -> raw?.toString()
+                    } ?: continue
+                    preferences[key] = value
                 }
             }
         }

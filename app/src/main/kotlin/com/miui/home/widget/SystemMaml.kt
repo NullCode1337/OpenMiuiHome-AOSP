@@ -354,7 +354,10 @@ internal class SystemMaml private constructor(
             } ?: locale
             val entry = archive.getEntry("var_config.xml")
             if (entry == null || entry.size !in 1..1_048_576) emptyList()
-            else archive.getInputStream(entry).use { ThemeScene.options(it.readBytes(), locale) }
+            else archive.getInputStream(entry).use { input ->
+                val data = input.readNBytes(1_048_576 + 1)
+                if (data.size > 1_048_576) emptyList() else ThemeScene.options(data, locale)
+            }
         }
         val settings = item.mamlConfig(context)
         val configFile = settings.takeIf { item.gadget == null && it.length() in 1..262144 }

@@ -505,13 +505,16 @@ class HomeApplication : Application() {
     fun removeWidgets(component: ComponentName, profile: Long): Int {
         var count = 0
         change { state ->
-            val ids = state.workspace.items.filter { item ->
-                item.type == ItemType.WIDGET && item.profile == profile &&
-                    item.provider?.let(ComponentName::unflattenFromString) == component
-            }.mapTo(mutableSetOf()) { it.id }
-            count = ids.size
-            if (ids.isEmpty()) state
-            else state.copy(workspace = state.workspace.remove(ids, false)).syncGameSpace(installed.value)
+            state.updateLayouts { _, layout ->
+                val ids = layout.items.filter { item ->
+                    item.type == ItemType.WIDGET && item.profile == profile &&
+                        item.provider?.let(ComponentName::unflattenFromString) == component
+                }.mapTo(mutableSetOf()) { it.id }
+                if (ids.isEmpty()) layout else {
+                    count += ids.size
+                    layout.remove(ids, false)
+                }
+            }.syncGameSpace(installed.value)
         }
         return count
     }
@@ -544,7 +547,7 @@ class HomeApplication : Application() {
         }
     }
 
-    private fun refresh(changedPackages: Set<String> = emptySet()) {
+    private fun refresh(changedPackages: Set<String> = emptySet(), deferredPrune: Set<String> = emptySet()) {
         val previous = installed.value.takeIf { changedPackages.isNotEmpty() }
         val catalog = apps.scan(previous, changedPackages)
         if (previous == null) apps.invalidate()
@@ -554,7 +557,7 @@ class HomeApplication : Application() {
         val unlocked = getSystemService<UserManager>()?.isUserUnlocked == true
         change { state ->
             val rebound = catalog.rebindApplications(state)
-            if (unlocked) catalog.pruneUnavailableApplications(rebound, apps::isRetainedActivity) else rebound
+            if (unlocked) catalog.pruneUnavailableApplications(rebound, apps::isRetainedActivity, deferredPrune) else rebound
         }
         installed.value = catalog
         if (catalog.storedGames.isNotEmpty() || isLauncherTablet()) change { state ->
@@ -602,7 +605,8 @@ class HomeApplication : Application() {
         override fun onPackageRemoved(packageName: String, user: UserHandle) {
             scope.launch {
                 if (!workspaceAvailable) return@launch
-                refresh(setOf(packageName))
+                // Leave the removed package for the compact removal below so FILL still advances icons.
+                refresh(setOf(packageName), deferredPrune = setOf(packageName))
                 val profile = apps.serial(user)
                 if (profile < 0 || apps.isInstalled(packageName, user)) return@launch
                 badgeStore.setCount(packageName, profile, 0, persist = true)

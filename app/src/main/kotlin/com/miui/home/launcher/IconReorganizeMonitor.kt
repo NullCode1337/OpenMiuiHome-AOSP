@@ -125,6 +125,13 @@ internal class DesktopOrganizer(private val app: HomeApplication) {
             return
         }
         val saved = app.database.readBackup(file)
+        val current = app.load()
+        val target = if (current.layoutOverride != null) saved.savedLayouts[current.layoutOverride] else saved.workspace
+        if (current.mode != saved.mode || target == null || current.workspace.grid != target.grid) {
+            clear()
+            app.toast(R.string.reset_fail)
+            return
+        }
         val restored = app.change { state ->
             // Only the active layout and its card selections belong to this snapshot.
             state.restoreOrganization(saved)

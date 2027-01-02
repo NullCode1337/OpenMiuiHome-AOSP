@@ -472,7 +472,9 @@ internal fun IosSpotlight(ui: Interactions, state: HomeState, catalog: Catalog, 
             keyboardShown = true
         } else if (!active) {
             keyboardShown = false
-        } else if (keyboardShown && focused && !launchingVoice) {
+        } else if (!focused) {
+            keyboardShown = false
+        } else if (keyboardShown && !launchingVoice) {
             keyboardShown = false
             ui.panel = Panel.NONE
         }

@@ -132,12 +132,15 @@ data class Catalog(
 
     // Matches stock LoaderTask.loadShortcut: prune uninstalled or removed app rows
     // while keeping hidden, retained, locked-profile, and disabled packages intact.
-    internal fun pruneUnavailableApplications(state: HomeState, retained: (AppKey) -> Boolean): HomeState {
+    internal fun pruneUnavailableApplications(
+        state: HomeState, retained: (AppKey) -> Boolean, skipPackages: Set<String> = emptySet(),
+    ): HomeState {
         if (entries.isEmpty()) return state
         val hidden = hidden(state)
         return state.updateLayouts { _, space ->
             val dead = space.items.filter { item ->
                 if (item.type != ItemType.APP || item.isAppPair) return@filter false
+                if (item.packageName() in skipPackages) return@filter false
                 val key = item.appKey() ?: return@filter true
                 if (key in keyed || key.key in hidden || key.packageName in RETAINED_PACKAGES) return@filter false
                 !retained(key)
@@ -427,7 +430,10 @@ class AppCatalog(private val context: Context) {
             val link = if (!item.isLargeIcon && item.id > 0) marketIcons.consume(entry) else null
             if (link != null) {
                 link.sourceBounds = bounds
-                if (runCatching { context.startActivity(link, options?.toBundle()) }.isSuccess) return
+                if (runCatching { context.startActivity(link, options?.toBundle()) }.isSuccess) {
+                    marketIcons.markConsumed(entry)
+                    return
+                }
             }
             launcher.startMainActivity(entry.key.component, user, bounds, options?.toBundle())
         } else {

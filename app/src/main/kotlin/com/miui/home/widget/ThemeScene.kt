@@ -867,7 +867,7 @@ internal class ThemeScene private constructor(
                     if (entry.isDirectory) continue
                     val data = archive.readNBytes(MAX_RESOURCE + 1)
                     bytes += data.size
-                    if (data.size > MAX_RESOURCE) break
+                    if (data.size > MAX_RESOURCE) continue
                     val name = entry.name
                     when {
                         name == "manifest.xml" -> root = parse(data)

@@ -419,7 +419,7 @@ private fun BoxScope.DrawerIndex(
                             // An empty letter lands on the next populated section, or the end.
                             val next = (index..sections.lastIndex).firstOrNull { sections[it].second >= 0 }
                             if (next == null) start + entries.lastIndex else sections[next].second
-                        } else index * columns
+                        } else start + index * columns
                         scope.launch { grid.scrollToItem(position) }
                     }
                     try {

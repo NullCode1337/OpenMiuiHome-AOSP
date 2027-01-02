@@ -144,8 +144,7 @@ internal class MarketIcons(private val app: HomeApplication) {
     fun consume(entry: AppEntry): Intent? {
         if (entry.user != Process.myUserHandle()) return null
         val rule = lookup(entry.packageName) ?: return null
-        if (rule.link.isBlank() || !consumed.add(rule.id)) return null
-        saveConsumed()
+        if (rule.link.isBlank() || rule.id in consumed) return null
         return runCatching {
             val installed = app.packageManager.getPackageInfo(entry.packageName, 0).longVersionCode
             val now = System.currentTimeMillis()
@@ -154,6 +153,12 @@ internal class MarketIcons(private val app: HomeApplication) {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             intent.takeIf { app.packageManager.resolveActivity(it, 0) != null }
         }.getOrNull()
+    }
+
+    @Synchronized
+    fun markConsumed(entry: AppEntry) {
+        val rule = lookup(entry.packageName) ?: return
+        if (consumed.add(rule.id)) saveConsumed()
     }
 
     private fun saveConsumed() {

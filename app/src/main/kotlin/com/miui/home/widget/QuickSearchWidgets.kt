@@ -78,7 +78,7 @@ internal class QuickSearchWidgets(private val app: HomeApplication) {
         }.getOrDefault(false)
         val before = prefs.all[unavailable]?.toString()?.toBooleanStrictOrNull()
         if (before != missing) prefs.edit().putBoolean(unavailable, missing).apply()
-        return before == false && missing
+        return missing && before != true
     }
 
     @Synchronized
