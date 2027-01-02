@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">နောက်ခံပုံ</string>
     <string name="wallpaper_effect">အထူးပြုလုပ်ချက်များ</string>
-    <string name="lock_layout">သော့ခတ်မျက်နှာပြင် အပြင်အဆင်</string>
-    <string name="locked">ပင်မမျက်နှာပြင် အပြင်အဆင်များကို သော့ခတ်ထားသည်။</string>
     <string name="set_home_page">မူလမျက်နှာပြင် သတ်မှတ်မည်</string>
     <string name="transition">အကူးအပြောင်း အထူးဖန်တီးချက်</string>
     <string name="no_word">စာသားမပြပါနှင့်</string>
@@ -91,7 +89,6 @@
     <string name="off">ပိတ်ရန်</string>
     <string name="layout_title">ပင်မမျက်နှာပြင် အပြင်အဆင်</string>
     <string name="grid">ပင်မမျက်နှာပြင် အပြင်အဆင်</string>
-    <string name="lock_full">သော့ခတ်မျက်နှာပြင် အပြင်အဆင်</string>
     <string name="all_no_word">နေရာမရွေး</string>
     <string name="widget_no_word">ဝိဂျက်များတွင်</string>
     <string name="search_min">ကျစ်လစ်ရှာဖွေရေး</string>

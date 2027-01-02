@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Fons de pantalla</string>
     <string name="wallpaper_effect">Transicions</string>
-    <string name="lock_layout">Bloquejar el disseny de la Pantalla d\'inici</string>
-    <string name="locked">El disseny de la Pantalla d\'inici està bloquejat</string>
     <string name="set_home_page">Estableix la pantalla per defecte</string>
     <string name="transition">Efectes de transició</string>
     <string name="no_word">No mostris text</string>
@@ -90,7 +88,6 @@
     <string name="off">Desactiva</string>
     <string name="layout_title">Disseny de la Pantalla d\'inici</string>
     <string name="grid">Disseny de la Pantalla d\'inici</string>
-    <string name="lock_full">Bloquejar el disseny de la Pantalla d\'inici</string>
     <string name="all_no_word">On sigui</string>
     <string name="widget_no_word">A ginys</string>
     <string name="search_min">Cerca compacta</string>

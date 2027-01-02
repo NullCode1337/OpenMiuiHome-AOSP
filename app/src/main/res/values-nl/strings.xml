@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Achtergrond</string>
     <string name="wallpaper_effect">Effecten</string>
-    <string name="lock_layout">Startscherm lay-out vergrendelen</string>
-    <string name="locked">Startscherm lay-out is vergrendeld.</string>
     <string name="set_home_page">Standaardscherm instellen</string>
     <string name="transition">Overgangseffecten</string>
     <string name="no_word">Geen tekst weergeven</string>
@@ -90,7 +88,6 @@
     <string name="off">Uit</string>
     <string name="layout_title">Startscherm lay-out</string>
     <string name="grid">Startscherm lay-out</string>
-    <string name="lock_full">Startscherm lay-out vergrendelen</string>
     <string name="all_no_word">Overal</string>
     <string name="widget_no_word">Op widgets</string>
     <string name="search_min">Compact zoeken</string>

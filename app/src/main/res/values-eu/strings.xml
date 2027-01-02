@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Horma-papera</string>
     <string name="wallpaper_effect">Efektuak</string>
-    <string name="lock_layout">Hasiera-pantailaren diseinua blokeatu</string>
-    <string name="locked">Hasiera-pantailaren diseinua blokeatuta dago.</string>
     <string name="set_home_page">Pantaila lehenetsia ezarri</string>
     <string name="transition">Trantsizio efektuak</string>
     <string name="no_word">Ez erakutsi testua</string>
@@ -91,7 +89,6 @@
     <string name="off">Desaktibatu</string>
     <string name="layout_title">Hasiera-pantailaren diseinua</string>
     <string name="grid">Hasiera-pantailaren diseinua</string>
-    <string name="lock_full">Hasiera-pantailaren diseinua blokeatu</string>
     <string name="all_no_word">Edonon</string>
     <string name="widget_no_word">Aktibatuta dauden erremintetan</string>
     <string name="search_min">Bilaketa trinkoa</string>

@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Hình nền</string>
     <string name="wallpaper_effect">Hiệu ứng</string>
-    <string name="lock_layout">Khóa bố trí Màn hình chính</string>
-    <string name="locked">Bố trí Màn hình chính đã bị khóa.</string>
     <string name="set_home_page">Đặt làm màn hình mặc định</string>
     <string name="transition">Hiệu ứng chuyển tiếp</string>
     <string name="no_word">Không hiển thị văn bản</string>
@@ -90,7 +88,6 @@
     <string name="off">Tắt</string>
     <string name="layout_title">Bố trí Màn hình chính</string>
     <string name="grid">Bố trí Màn hình chính</string>
-    <string name="lock_full">Khóa bố trí Màn hình chính</string>
     <string name="all_no_word">Bất cứ nơi đâu</string>
     <string name="widget_no_word">Trên tiện ích</string>
     <string name="search_min">Tìm kiếm ngắn gọn</string>

@@ -166,7 +166,6 @@ class PlatformAppFunctionService : AppFunctionService() {
             else -> "Notification shade and Control center"
         }
         "fill_cells_of_uninstalled_apps" -> state.get(Preference.FILL)
-        "lock_home_screen_layout" -> state.get(Preference.LOCK)
         "don't_show_text" -> when (state.get(Preference.NO_WORD)) {
             "all" -> "Anywhere"
             "widget_only" -> "On Widgets"

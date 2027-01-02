@@ -91,7 +91,7 @@ internal class CornerResize(
 
     fun commit(current: HomeState): HomeState {
         val latest = current.workspace
-        if (current.locked || current.mode != original.mode || latest.grid != original.workspace.grid ||
+        if (current.mode != original.mode || latest.grid != original.workspace.grid ||
             latest.items.none { it == source } || preview === original.workspace) return current
         val updated = if (latest === original.workspace) preview
             else latest.resize(source.id, target.spanX, target.spanY, target.type)

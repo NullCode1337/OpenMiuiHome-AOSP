@@ -59,7 +59,6 @@ class LauncherToolService : Service() {
                 val before = home.load()
                 if (action == "get") return result(before.get(target))
                 if (target == Preference.GRID) {
-                    if (before.locked) return result(getString(R.string.home_tool_grid_locked), true)
                     // The grid command delegates the choice and confirmation to HOME.
                     val saved = launcherPreferences.edit().putBoolean(Launcher.PREVIEW_CELLS, true).commit()
                     if (!saved) return result(getString(R.string.save_failed), true)

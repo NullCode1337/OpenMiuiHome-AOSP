@@ -78,13 +78,13 @@ fun WidgetPicker(ui: Interactions, state: HomeState) {
             runCatching {
                 var id = -1L
                 val saved = ui.home.change { current ->
-                    if (current.locked || current.mode != state.mode) return@change current
+                    if (current.mode != state.mode) return@change current
                     id = current.workspace.nextId
                     current.copy(workspace = current.workspace.add(item, page))
                 }
                 val added = saved.workspace.items.firstOrNull { it.id == id && it.onDesktop }
                 if (added != null) ui.home.openPage.value = added.cell.screen
-                else ui.home.toast(if (saved.locked) R.string.locked else R.string.save_failed)
+                else ui.home.toast(R.string.save_failed)
             }.onFailure { ui.home.toast(R.string.save_failed) }
         }
     }

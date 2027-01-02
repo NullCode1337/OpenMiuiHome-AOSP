@@ -52,8 +52,6 @@
     <string name="dense_folder">درشت</string>
     <string name="wallpaper">تصویر زمینه</string>
     <string name="wallpaper_effect">جلوه‌ها</string>
-    <string name="lock_layout">قفل کردن چیدمان صفحه اصلی</string>
-    <string name="locked">چیدمان صفحه اصلی قفل است.</string>
     <string name="set_home_page">تنظیم صفحه پیش‌فرض</string>
     <string name="transition">جلوه‌های ویژه انتقال</string>
     <string name="no_word">متن نمایش داده نشود</string>
@@ -90,7 +88,6 @@
     <string name="off">خاموش</string>
     <string name="layout_title">چیدمان صفحه اصلی</string>
     <string name="grid">چیدمان صفحه اصلی</string>
-    <string name="lock_full">قفل کردن چیدمان صفحه اصلی</string>
     <string name="all_no_word">هر جایی</string>
     <string name="widget_no_word">روی ابزارک‌ها</string>
     <string name="search_min">جستجوی فشرده</string>

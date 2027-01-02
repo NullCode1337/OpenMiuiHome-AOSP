@@ -455,7 +455,7 @@ private fun WorkspaceSurface(
         }
     }
     val zoom = ui.editZoom
-    val showEditPanel = ui.editing || (zoom.preview && !state.locked)
+    val showEditPanel = ui.editing || zoom.preview
     val externalDock = !gridPreview && !showEditPanel && ui.panel !in setOf(Panel.SETTINGS, Panel.EFFECTS, Panel.WIDGETS) &&
         floatingPadDock(ui, state, catalog, metrics, pager, direction)
     LaunchedEffect(gridPreview) { if (gridPreview) ui.homePressed() }
@@ -582,7 +582,7 @@ private fun WorkspaceSurface(
         }
     }
     LaunchedEffect(activity.pickerEditing) {
-        if (activity.pickerEditing && !state.locked) ui.editing = true
+        if (activity.pickerEditing) ui.editing = true
     }
     LaunchedEffect(activity) {
         if (activity.primary) ui.home.organizer.preparing.collect {
@@ -606,13 +606,12 @@ private fun WorkspaceSurface(
     }
     LaunchedEffect(editCount) { if (editCount > 0) ui.edit() }
     LaunchedEffect(activity.classicPickerEvents) {
-        if (activity.classicPickerEvents > 0 && !state.locked) {
+        if (activity.classicPickerEvents > 0) {
             ui.edit()
             ui.panel = Panel.WIDGETS
         }
     }
     LaunchedEffect(folder, ui.folderId) { if (folder == null) ui.folderId = null }
-    LaunchedEffect(state.locked) { if (state.locked && ui.editing) ui.homePressed() }
     val libraryPageProgress = remember(pager, hasAppLibrary, appLibraryPage) {
         derivedStateOf {
             if (!hasAppLibrary) 0f

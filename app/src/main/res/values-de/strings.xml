@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Hintergrundbilder</string>
     <string name="wallpaper_effect">Effekte</string>
-    <string name="lock_layout">Startbildschirm-Layout sperren</string>
-    <string name="locked">Startbildschirm-Layout ist gesperrt.</string>
     <string name="set_home_page">Standardbildschirm festlegen</string>
     <string name="transition">Übergangseffekte</string>
     <string name="no_word">Text nicht anzeigen</string>
@@ -90,7 +88,6 @@
     <string name="off">Aus</string>
     <string name="layout_title">Startbildschirm-Layout</string>
     <string name="grid">Startbildschirm-Layout</string>
-    <string name="lock_full">Änderungen nicht zulassen</string>
     <string name="all_no_word">Überall</string>
     <string name="widget_no_word">Bei Widgets</string>
     <string name="search_min">Kompaktsuche</string>

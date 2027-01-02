@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Hoton fuskar allon</string>
     <string name="wallpaper_effect">Gyaran hotuna</string>
-    <string name="lock_layout">Kulle nunawar Allon farko</string>
-    <string name="locked">An kulle nunawar Allon farko.</string>
     <string name="set_home_page">Saita allo na asali</string>
     <string name="transition">Yanayin canza shafi</string>
     <string name="no_word">Kar a nuna rubutun</string>
@@ -91,7 +89,6 @@
     <string name="off">Kashe</string>
     <string name="layout_title">Nunawar Allon farko</string>
     <string name="grid">Nunawar Allon farko</string>
-    <string name="lock_full">Kulle nunawar Allon farko</string>
     <string name="all_no_word">Ko\'ina</string>
     <string name="widget_no_word">Kunna wijet</string>
     <string name="search_min">Karamin bincike</string>

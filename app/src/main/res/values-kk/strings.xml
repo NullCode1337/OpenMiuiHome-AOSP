@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Тұсқағаз</string>
     <string name="wallpaper_effect">Әсерлер</string>
-    <string name="lock_layout">Өзгертулерден қорғау</string>
-    <string name="locked">Бастапқы экран өзгертуі құлыпты.</string>
     <string name="set_home_page">Әдепкі экран орнату</string>
     <string name="transition">Экрандар ауысуын әсері</string>
     <string name="no_word">Мәтінді көрсетпеу</string>
@@ -90,7 +88,6 @@
     <string name="off">Өшіру</string>
     <string name="layout_title">Бастапқы экранның сыртқы түрі</string>
     <string name="grid">Сыртқы түрі</string>
-    <string name="lock_full">Өзгерістерден қорғау</string>
     <string name="all_no_word">Барлық жерде</string>
     <string name="widget_no_word">Виджеттерде</string>
     <string name="search_min">Шағын іздеу</string>

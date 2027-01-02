@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Imagine de fundal</string>
     <string name="wallpaper_effect">Efecte</string>
-    <string name="lock_layout">Blocarea aspectului Ecranului principal</string>
-    <string name="locked">Aspectul Ecranului principal este blocat.</string>
     <string name="set_home_page">Setați ecranul implicit</string>
     <string name="transition">Efecte de tranziție</string>
     <string name="no_word">Nu afișa text</string>
@@ -90,7 +88,6 @@
     <string name="off">Oprit</string>
     <string name="layout_title">Aspect Ecran principal</string>
     <string name="grid">Aspect Ecran principal</string>
-    <string name="lock_full">Blocarea aspectului Ecranului principal</string>
     <string name="all_no_word">Oriunde</string>
     <string name="widget_no_word">Pe widget-uri</string>
     <string name="search_min">Căutare compactă</string>

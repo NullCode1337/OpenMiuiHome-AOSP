@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Тапет</string>
     <string name="wallpaper_effect">Ефекти</string>
-    <string name="lock_layout">Оформление на Заключен екран</string>
-    <string name="locked">Оформлението за начален екран е заключено.</string>
     <string name="set_home_page">Задай екран по подразбиране</string>
     <string name="transition">Ефекти за преход на екрана</string>
     <string name="no_word">Не показвай текст</string>
@@ -90,7 +88,6 @@
     <string name="off">Изкл</string>
     <string name="layout_title">Оформление на Начален екран</string>
     <string name="grid">Схема на Начален екран</string>
-    <string name="lock_full">Схема на Заключен екран</string>
     <string name="all_no_word">Навсякъде</string>
     <string name="widget_no_word">В модули</string>
     <string name="search_min">Компактно търсене</string>

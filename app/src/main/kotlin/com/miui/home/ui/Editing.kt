@@ -68,7 +68,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 private fun ShakeToAlign(ui: Interactions) {
     if (!ui.editing || ui.inModal || ui.folderId != null || ui.draggingId != null ||
-        ui.selected.isNotEmpty() || ui.launcherState.locked) return
+        ui.selected.isNotEmpty()) return
     LifecycleResumeEffect(ui) {
         val manager = ui.activity.getSystemService(SensorManager::class.java)
         val sensor = manager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)

@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">ਵਾਲਪੇਪਰ</string>
     <string name="wallpaper_effect">ਪ੍ਰਭਾਵ</string>
-    <string name="lock_layout">ਹੋਮ ਸਕ੍ਰੀਨ ਲੇਆਉਟ ਲਾਕ ਕਰੋ</string>
-    <string name="locked">ਹੋਮ ਸਕ੍ਰੀਨ ਲੇਆਉਟ ਲਾਕ ਹੈ।</string>
     <string name="set_home_page">ਪੂਰਵ-ਨਿਰਧਾਰਤ ਸਕ੍ਰੀਨ ਸੈੱਟ ਕਰੋ</string>
     <string name="transition">ਪਰਿਵਰਤਨ ਪ੍ਰਭਾਵ</string>
     <string name="no_word">ਲਿਖਤ ਨਾ ਦਿਖਾਓ</string>
@@ -90,7 +88,6 @@
     <string name="off">ਬੰਦ</string>
     <string name="layout_title">ਹੋਮ ਸਕ੍ਰੀਨ ਲੇਆਉਟ</string>
     <string name="grid">ਹੋਮ ਸਕ੍ਰੀਨ ਲੇਆਉਟ</string>
-    <string name="lock_full">ਹੋਮ ਸਕ੍ਰੀਨ ਲੇਆਉਟ ਲਾਕ ਕਰੋ</string>
     <string name="all_no_word">ਕਿਤੇ ਵੀ</string>
     <string name="widget_no_word">ਵਿਜੇਟ ਉੱਤੇ</string>
     <string name="search_min">ਸੰਕੁਚਿਤ ਖੋਜ</string>

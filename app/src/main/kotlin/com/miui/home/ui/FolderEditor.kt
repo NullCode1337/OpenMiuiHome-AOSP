@@ -101,7 +101,7 @@ internal fun FolderEditor(
         }) { current ->
             var layout = if (ui.desktop != null) current.savedLayouts[apps] ?: return@edit current else current.workspace
             val original = layout.items.firstOrNull { it.id == item.id && it.isFolder }
-            if (current.locked || original == null || current.mode != state.mode) return@edit current
+            if (original == null || current.mode != state.mode) return@edit current
             if (name.isNotEmpty() && name != initialName) layout = layout.rename(item.id, name)
             if (style != initial) layout = layout.convertFolder(item.id, style, tablet)
             val preferences = if (predict == originalPrediction) current.preferences

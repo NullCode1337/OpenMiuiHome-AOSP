@@ -23,7 +23,6 @@
     <string name="home_tool_choice">%1$s には %2$s を指定できません。利用可能な値：%3$s</string>
     <string name="home_tool_updated">%1$s を %2$s に設定しました</string>
     <string name="home_tool_content_missing">先にアプリストアからコンテンツセンターをインストールしてください</string>
-    <string name="home_tool_grid_locked">グリッドを変更するにはホーム画面のレイアウトのロックを解除してください</string>
     <string name="home_tool_grid_preview">プレビューを開始しました。ホーム画面に戻ってグリッドを選択してください</string>
     <string name="retry">再試行</string>
     <string name="widget_verify_failed">ウィジェットを確認できません。テーマからもう一度取得してください</string>
@@ -89,8 +88,6 @@
     <string name="wallpaper">壁紙</string>
     <string name="wallpaper_effect">効果</string>
     <string name="add_to_home">ホーム画面に追加</string>
-    <string name="lock_layout">ホーム画面のレイアウトをロック</string>
-    <string name="locked">ホーム画面のレイアウトはロックされています。</string>
     <string name="select_count">%1$d 件選択中</string>
     <string name="set_home_page">デフォルトの画面を設定</string>
     <string name="transition">切り替え効果</string>
@@ -145,7 +142,6 @@
     <string name="off">オフ</string>
     <string name="layout_title">ホーム画面のレイアウト</string>
     <string name="grid">ホーム画面のレイアウト</string>
-    <string name="lock_full">ホーム画面のレイアウトをロック</string>
     <string name="all_no_word">すべて</string>
     <string name="widget_no_word">ウィジェットのみ</string>
     <string name="search_min">コンパクト検索</string>

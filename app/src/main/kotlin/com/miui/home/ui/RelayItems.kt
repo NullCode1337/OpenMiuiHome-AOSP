@@ -123,7 +123,7 @@ internal fun RelayDock(ui: Interactions, catalog: Catalog, metrics: Geometry, co
             val rect = Rect(x - side / 2, y - side / 2, x + side / 2, y + side / 2)
             val name = task.title + " " + stringResource(R.string.relay_from, task.deviceName)
             var menu by remember { mutableStateOf(false) }
-            val canPin = task.supportsPin && !ui.launcherState.locked
+            val canPin = task.supportsPin
             val modifier = Modifier.at(rect, metrics).semantics { contentDescription = name }
                 .combinedClickable(onLongClick = if (canPin) ({ ui.haptic(); menu = true }) else null,
                     onClick = { ui.home.relay.transfer(task) })
@@ -285,20 +285,15 @@ internal fun PhonePinTile(ui: Interactions, pin: PhonePin, ink: Color) {
         PhonePinIcon(item, (metrics.icon / metrics.unit).dp, Modifier)
         if (label) IconLabel(pin.title, metrics.text, color = ink)
         if (menu) RelayMenu({ menu = false }) {
-            if (!ui.launcherState.locked) {
-                MenuRow(R.string.add_to_home, MiuixIcons.Symbol.Add.toImageVector(), LocalHomeInk.current) {
-                    menu = false
-                    if (ui.launcherState.workspace.items.any { it.phonePin()?.key == pin.key }) {
-                        ui.home.toast(R.string.phone_pin_exists)
-                    } else ui.home.layout { it.add(item, ui.activePage) }
-                }
-                MenuRow(R.string.remove, MiuixIcons.Symbol.Delete.toImageVector(), LocalHomeInk.current) {
-                    menu = false
-                    ui.home.mirror.remove(listOf(pin))
-                }
-            } else MenuRow(R.string.open_app, MiuixIcons.Symbol.PhoneIcon.toImageVector(), LocalHomeInk.current) {
+            MenuRow(R.string.add_to_home, MiuixIcons.Symbol.Add.toImageVector(), LocalHomeInk.current) {
                 menu = false
-                ui.home.mirror.launch(pin)
+                if (ui.launcherState.workspace.items.any { it.phonePin()?.key == pin.key }) {
+                    ui.home.toast(R.string.phone_pin_exists)
+                } else ui.home.layout { it.add(item, ui.activePage) }
+            }
+            MenuRow(R.string.remove, MiuixIcons.Symbol.Delete.toImageVector(), LocalHomeInk.current) {
+                menu = false
+                ui.home.mirror.remove(listOf(pin))
             }
         }
     }

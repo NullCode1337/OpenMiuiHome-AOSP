@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Sfondi</string>
     <string name="wallpaper_effect">Efekte</string>
-    <string name="lock_layout">Kyç strukturën e ekranit Kryesor</string>
-    <string name="locked">Struktura e ekranit kryesor është e mbyllur.</string>
     <string name="set_home_page">Shto si ekran të paracaktuar</string>
     <string name="transition">Ekeftet e tranzicionit</string>
     <string name="no_word">Mos e shfaq tekstin</string>
@@ -90,7 +88,6 @@
     <string name="off">Fikur</string>
     <string name="layout_title">Paraqitja e ekranit bazë</string>
     <string name="grid">Struktura e eranit Kryesor</string>
-    <string name="lock_full">Kyç strukturën e ekranit Kryesor</string>
     <string name="all_no_word">Kudo</string>
     <string name="widget_no_word">Në veglat</string>
     <string name="search_min">Kërkim kompakt</string>

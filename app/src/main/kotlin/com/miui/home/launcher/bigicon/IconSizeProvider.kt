@@ -40,7 +40,7 @@ class IconSizeProvider : HomeProvider() {
         if (size !in setOf("1x1", "1x2", "2x1", "2x2")) return false
         val product = extras.getString("productId")
         val before = app.load()
-        if (before.simple || before.locked || before.iosHome || packages.isEmpty()) return false
+        if (before.simple || before.iosHome || packages.isEmpty()) return false
         val eligible = packages.flatMap { name ->
             val items = before.workspace.items.filter { matches(name, it) }
             if (items.all { it.onDesktop }) items else emptyList()
@@ -60,10 +60,10 @@ class IconSizeProvider : HomeProvider() {
         val ids = targets.mapTo(linkedSetOf()) { it.id }
         val rtl = app.resources.configuration.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL
         val updated = app.change { state ->
-            if (state.mode != before.mode || state.locked || state.workspace != before.workspace) return@change state
+            if (state.mode != before.mode || state.workspace != before.workspace) return@change state
             state.copy(workspace = state.workspace.convertIconSize(ids, size, restore, product, rtl))
         }
-        if (updated.mode != before.mode || updated.locked) return false
+        if (updated.mode != before.mode) return false
         val placed = updated.workspace.items.filter { it.id in ids }
         if (placed.size != ids.size || placed.any {
                 it.isLargeIcon == restore || "${it.spanX}x${it.spanY}" != size

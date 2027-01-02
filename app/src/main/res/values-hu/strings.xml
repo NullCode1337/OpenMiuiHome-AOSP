@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Háttérkép</string>
     <string name="wallpaper_effect">Effektek</string>
-    <string name="lock_layout">Kezdőképernyő-elrendezés zárolása</string>
-    <string name="locked">Kezdőképernyő-elrendezés zárolásra került.</string>
     <string name="set_home_page">Alapértelmezett képernyő beállítása</string>
     <string name="transition">Áttűnési hatások</string>
     <string name="no_word">Ne jelenítse meg a szöveget</string>
@@ -90,7 +88,6 @@
     <string name="off">Ki</string>
     <string name="layout_title">Kezdőképernyő-elrendezés</string>
     <string name="grid">Kezdőképernyő-elrendezés</string>
-    <string name="lock_full">Kezdőképernyő-elrendezés zárolása</string>
     <string name="all_no_word">Bárhol</string>
     <string name="widget_no_word">Modulokon</string>
     <string name="search_min">Átfogó keresés</string>

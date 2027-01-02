@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Обои</string>
     <string name="wallpaper_effect">Эффекты</string>
-    <string name="lock_layout">Защитить от изменений</string>
-    <string name="locked">Рабочий стол защищен от изменений</string>
     <string name="set_home_page">Выбор основного экрана</string>
     <string name="transition">Эффекты прокрутки экранов</string>
     <string name="no_word">Не показывать текст</string>
@@ -91,7 +89,6 @@
     <string name="off">Откл.</string>
     <string name="layout_title">Рабочий стол</string>
     <string name="grid">Сетка рабочего стола</string>
-    <string name="lock_full">Защитить от изменений</string>
     <string name="all_no_word">Везде</string>
     <string name="widget_no_word">На виджетах</string>
     <string name="search_min">Компактный поиск</string>

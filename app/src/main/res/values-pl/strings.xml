@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Tapeta</string>
     <string name="wallpaper_effect">Efekty</string>
-    <string name="lock_layout">Zablokuj układ ekranu głównego</string>
-    <string name="locked">Układ ekranu głównego jest zablokowany.</string>
     <string name="set_home_page">Ustaw ekran domyślny</string>
     <string name="transition">Efekty przejścia</string>
     <string name="no_word">Nie pokazuj tekstu</string>
@@ -91,7 +89,6 @@
     <string name="off">Wył.</string>
     <string name="layout_title">Układ ekranu głównego</string>
     <string name="grid">Układ ekranu głównego</string>
-    <string name="lock_full">Zablokuj układ ekranu głównego</string>
     <string name="all_no_word">Wszędzie</string>
     <string name="widget_no_word">Na widżetach</string>
     <string name="search_min">Wyszukiwanie kompaktowe</string>

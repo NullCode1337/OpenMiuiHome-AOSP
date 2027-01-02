@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Bakgrund</string>
     <string name="wallpaper_effect">Effekter</string>
-    <string name="lock_layout">Lås Hemskärmens utseende</string>
-    <string name="locked">Hemskärmens utseende är låst.</string>
     <string name="set_home_page">Ställ in standardskärm</string>
     <string name="transition">Övergångseffekter</string>
     <string name="no_word">Visa inte text</string>
@@ -91,7 +89,6 @@
     <string name="off">Av</string>
     <string name="layout_title">Hemskärmslayout</string>
     <string name="grid">Hemskärmens utseende</string>
-    <string name="lock_full">Lås Hemskärmens utseende</string>
     <string name="all_no_word">Var som helst</string>
     <string name="widget_no_word">I widgetar</string>
     <string name="search_min">Kompakt sökning</string>

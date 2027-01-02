@@ -446,7 +446,7 @@ class WidgetController(
         activity.home.scope.launch {
             runCatching {
                 val saved = activity.home.change { state ->
-                    if (state.locked || mode != null && mode != state.mode) return@change state
+                    if (mode != null && mode != state.mode) return@change state
                     val space = state.workspace
                     val provider = info.provider.flattenToShortString()
                     val existing = space.items.firstOrNull { it.id == replace && it.type == ItemType.WIDGET }

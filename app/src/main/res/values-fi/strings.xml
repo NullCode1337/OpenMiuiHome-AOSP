@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Taustakuva</string>
     <string name="wallpaper_effect">Tehosteet</string>
-    <string name="lock_layout">Lukitse aloitusnäytön ulkoasu</string>
-    <string name="locked">Aloitusnäytön ulkoasu on lukittu.</string>
     <string name="set_home_page">Aseta oletusnäyttö</string>
     <string name="transition">Siirtymäefektit</string>
     <string name="no_word">Älä näytä tekstiä</string>
@@ -90,7 +88,6 @@
     <string name="off">Pois</string>
     <string name="layout_title">Aloitusnäytön ulkoasu</string>
     <string name="grid">Aloitusnäytön ulkoasu</string>
-    <string name="lock_full">Lukitse aloitusnäytön ulkoasu</string>
     <string name="all_no_word">Missä tahansa</string>
     <string name="widget_no_word">Widgeteissä</string>
     <string name="search_min">Kompakti haku</string>

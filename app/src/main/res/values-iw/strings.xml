@@ -51,8 +51,6 @@
     <string name="dense_folder">ענק</string>
     <string name="wallpaper">טפט</string>
     <string name="wallpaper_effect">אפקטים</string>
-    <string name="lock_layout">נעל את פריסת \'מסך הבית\'</string>
-    <string name="locked">פריסת \'מסך הבית\' נעולה.</string>
     <string name="set_home_page">הגדרת מסך ברירת מחדל</string>
     <string name="transition">אפקטי מעבר</string>
     <string name="no_word">לא להציג טקסט</string>
@@ -89,7 +87,6 @@
     <string name="off">כבוי</string>
     <string name="layout_title">פריסת \'מסך הבית\'</string>
     <string name="grid">פריסת \'מסך הבית\'</string>
-    <string name="lock_full">נעל את פריסת \'מסך הבית\'</string>
     <string name="all_no_word">בכל מקום</string>
     <string name="widget_no_word">בווידג\'טים</string>
     <string name="search_min">חיפוש קומפקטי</string>

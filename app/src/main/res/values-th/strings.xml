@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">ภาพพื้นหลัง</string>
     <string name="wallpaper_effect">เอฟเฟกต์</string>
-    <string name="lock_layout">รูปแบบล็อกหน้าจอหลัก</string>
-    <string name="locked">การจัดเรียงหน้าจอหลักล็อกอยู่</string>
     <string name="set_home_page">ตั้งค่าหน้าจอเริ่มต้น</string>
     <string name="transition">เอฟเฟ็กต์เปลี่ยน</string>
     <string name="no_word">ไม่ต้องแสดงข้อความ</string>
@@ -91,7 +89,6 @@
     <string name="off">ปิด</string>
     <string name="layout_title">รูปแบบหน้าจอหลัก</string>
     <string name="grid">รูปแบบหน้าจอหลัก</string>
-    <string name="lock_full">รูปแบบล็อกหน้าจอหลัก</string>
     <string name="all_no_word">ที่ไหนก็ได้</string>
     <string name="widget_no_word">บนวิดเจ็ต</string>
     <string name="search_min">การค้นหาแบบกะทัดรัด</string>

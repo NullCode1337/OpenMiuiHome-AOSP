@@ -52,7 +52,7 @@ internal fun QuickCallActions(ui: Interactions, space: Workspace, metrics: Geome
         home.edit { state ->
             val layout = state.workspace
             val cell = layout.quickCallSlot() ?: return@edit state
-            if (!state.simple || state.locked) return@edit state
+            if (!state.simple) return@edit state
             val intent = target.toUri(0)
             if (layout.items.any { it.onDesktop && it.cell.screen == cell.screen && it.intent == intent }) return@edit state
             val item = Item(layout.nextId, name, intent, ItemType.SHORTCUT, cell, icon = image?.compressed())
@@ -66,12 +66,9 @@ internal fun QuickCallActions(ui: Interactions, space: Workspace, metrics: Geome
     Column(Modifier.offset {
         IntOffset((rect.center.x - metrics.cellWidth * .5f).roundToInt(), rect.top.roundToInt())
     }.width((metrics.cellWidth / metrics.density).dp).pressScale {
-        if (ui.launcherState.locked) home.toast(R.string.locked)
-        else {
-            val request = Intent(Intent.ACTION_CREATE_SHORTCUT)
-                .setClassName("com.android.contacts", "com.android.contacts.ContactShortcut")
-            runCatching { picker.launch(request) }.onFailure { home.toast(R.string.not_available) }
-        }
+        val request = Intent(Intent.ACTION_CREATE_SHORTCUT)
+            .setClassName("com.android.contacts", "com.android.contacts.ContactShortcut")
+        runCatching { picker.launch(request) }.onFailure { home.toast(R.string.not_available) }
     }, horizontalAlignment = Alignment.CenterHorizontally) {
         Illustration("add_contacts_icon.svg", Modifier.size(size), metrics.icon.roundToInt()) {
             Glass(Modifier.size(size), size * .255f) {

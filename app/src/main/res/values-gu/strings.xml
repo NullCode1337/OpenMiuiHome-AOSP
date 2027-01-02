@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">વૉલપેપર</string>
     <string name="wallpaper_effect">અસરો</string>
-    <string name="lock_layout">હોમ સ્ક્રીન લેઆઉટ લૉક કરો</string>
-    <string name="locked">હોમ સ્ક્રીન લૅ-આઉટ લૉક કરેલ છે.</string>
     <string name="set_home_page">ડિફોલ્ટ સ્ક્રીન સેટ કરો</string>
     <string name="transition">ટ્રાંઝિશન ઇફેક્ટ્સ</string>
     <string name="no_word">ટેક્સ્ટ બતાવશો નહીં</string>
@@ -91,7 +89,6 @@
     <string name="off">બંધ છે</string>
     <string name="layout_title">હોમ સ્ક્રીન લેઆઉટ</string>
     <string name="grid">હોમ સ્ક્રીન લેઆઉટ</string>
-    <string name="lock_full">હોમ સ્ક્રીન લેઆઉટ લોક કરો</string>
     <string name="all_no_word">ગમે ત્યાં</string>
     <string name="widget_no_word">વિજેટ્સ ચાલુ કરો</string>
     <string name="search_min">કોમ્પેક્ટ સર્ચ</string>

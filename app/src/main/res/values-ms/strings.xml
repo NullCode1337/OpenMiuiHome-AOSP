@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Latar hias</string>
     <string name="wallpaper_effect">Kesan</string>
-    <string name="lock_layout">Kunci susun atur skrin utama</string>
-    <string name="locked">Susun atur skrin utama dikunci.</string>
     <string name="set_home_page">Tetapkan skrin lalai</string>
     <string name="transition">Kesan peralihan</string>
     <string name="no_word">Jangan paparkan teks</string>
@@ -90,7 +88,6 @@
     <string name="off">Mati</string>
     <string name="layout_title">Susun atur Skrin Utama</string>
     <string name="grid">Susun atur skrin utama</string>
-    <string name="lock_full">Kunci susun atur skrin utama</string>
     <string name="all_no_word">Di mana sahaja</string>
     <string name="widget_no_word">Pada widget</string>
     <string name="search_min">Carian padat</string>

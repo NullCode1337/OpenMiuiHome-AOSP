@@ -96,7 +96,7 @@ class AddItemActivity : ComponentActivity() {
     }
 
     private fun saveItem(allocated: Int): Boolean {
-        if (!request.isValid || home.load().locked) return false
+        if (!request.isValid) return false
         val shortcut = if (request.requestType == LauncherApps.PinItemRequest.REQUEST_TYPE_SHORTCUT) request.shortcutInfo else null
         val widget = if (shortcut == null) request.getAppWidgetProviderInfo(this) else null
         if (widget != null && allocated <= 0) return false
@@ -115,7 +115,7 @@ class AddItemActivity : ComponentActivity() {
             putInt(AppWidgetManager.EXTRA_APPWIDGET_ID, allocated)
         } else null
         home.change { state ->
-            if (state.locked || !request.isValid || !request.accept(params)) state else {
+            if (!request.isValid || !request.accept(params)) state else {
                 saved = true
                 if (shortcut != null && home.pinnedShortcuts.contains(state, item)) state
                 else state.copy(workspace = state.workspace.add(item, home.activeScreen.value))

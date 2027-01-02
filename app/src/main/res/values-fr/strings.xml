@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Fond d\'écran</string>
     <string name="wallpaper_effect">Effets</string>
-    <string name="lock_layout">Verrouiller la disposition de l\'écran d\'accueil</string>
-    <string name="locked">La disposition de l\'écran d\'accueil est verrouillée.</string>
     <string name="set_home_page">Définir l\'écran par défaut</string>
     <string name="transition">Effets de transition</string>
     <string name="no_word">Ne pas afficher le texte</string>
@@ -90,7 +88,6 @@
     <string name="off">Désactivé</string>
     <string name="layout_title">Disposition de l\'écran d\'accueil</string>
     <string name="grid">Disposition de l\'écran d\'accueil</string>
-    <string name="lock_full">Verrouillage de l\'écran d\'accueil</string>
     <string name="all_no_word">N\'importe où</string>
     <string name="widget_no_word">Sur les widgets</string>
     <string name="search_min">Recherche compacte</string>

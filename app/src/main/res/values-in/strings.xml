@@ -51,8 +51,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Wallpaper</string>
     <string name="wallpaper_effect">Efek</string>
-    <string name="lock_layout">Kunci susunan Layar utama</string>
-    <string name="locked">Susunan Layar utama dikunci.</string>
     <string name="set_home_page">Setel layar bawaan</string>
     <string name="transition">Efek transisi</string>
     <string name="no_word">Jangan tampilkan teks</string>
@@ -89,7 +87,6 @@
     <string name="off">Mati</string>
     <string name="layout_title">Susunan Layar utama</string>
     <string name="grid">Susunan Layar utama</string>
-    <string name="lock_full">Kunci susunan Layar utama</string>
     <string name="all_no_word">Di mana saja</string>
     <string name="widget_no_word">Di widget</string>
     <string name="search_min">Pencarian terpadu</string>

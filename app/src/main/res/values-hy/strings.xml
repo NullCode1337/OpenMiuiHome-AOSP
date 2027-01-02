@@ -52,8 +52,6 @@
     <string name="dense_folder">գերընդլայնված</string>
     <string name="wallpaper">Պաստառ</string>
     <string name="wallpaper_effect">Էֆեկտներ</string>
-    <string name="lock_layout">Արգելափակման Գլխավոր էկրանի էջ</string>
-    <string name="locked">Գլխավոր էկրանի կարգավորումը արգելափակվել է.</string>
     <string name="set_home_page">Կարգավորել որպես գլխավոր էկրան</string>
     <string name="transition">Անցման էֆեկտներ</string>
     <string name="no_word">Թաքցնել տեքստը</string>
@@ -91,7 +89,6 @@
     <string name="off">Անջատել</string>
     <string name="layout_title">Գլխավոր էկրանի էջը</string>
     <string name="grid">Գլխավոր էկրանի էջը</string>
-    <string name="lock_full">Արգելափակել Գլխավոր էկրանի էջը</string>
     <string name="all_no_word">Ամենուրեք</string>
     <string name="widget_no_word">Վիդջեթների վրա</string>
     <string name="search_min">Համառոտ որոնում</string>

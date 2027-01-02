@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">وال پیپر</string>
     <string name="wallpaper_effect">اثرات</string>
-    <string name="lock_layout">ہوم اسکرین لے آؤٹ لاک کریں</string>
-    <string name="locked">ہوم اسکرین لے آؤٹ مقفل ہے۔</string>
     <string name="set_home_page">ڈیفالٹ اسکرین سیٹ کریں</string>
     <string name="transition">تبدیلی کے اثرات</string>
     <string name="no_word">ٹیکسٹ نہ دکھائیں</string>
@@ -90,7 +88,6 @@
     <string name="off">آف</string>
     <string name="layout_title">ہوم اسکرین لے آؤٹ</string>
     <string name="grid">ہوم اسکرین لے آؤٹ</string>
-    <string name="lock_full">ہوم اسکرین لے آؤٹ لاک کریں</string>
     <string name="all_no_word">کہیں بھی</string>
     <string name="widget_no_word">ویجیٹ پر</string>
     <string name="search_min">کمپیکٹ تلاش</string>

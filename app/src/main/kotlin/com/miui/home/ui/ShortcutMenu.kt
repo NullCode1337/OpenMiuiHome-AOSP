@@ -100,8 +100,8 @@ fun ShortcutMenu(ui: Interactions, item: Item, catalog: Catalog) {
             value = withContext(Dispatchers.IO) { supportsFreeform(ui.activity, entry.packageName) }
         }
     }
-    val widgets by produceState(false, entry, state.locked) {
-        if (isApp && !fromDrawer && !state.locked) value = withContext(Dispatchers.IO) {
+    val widgets by produceState(false, entry) {
+        if (isApp && !fromDrawer) value = withContext(Dispatchers.IO) {
             ui.activity.widgets.offersWidgets(entry)
         }
     }
@@ -120,7 +120,7 @@ fun ShortcutMenu(ui: Interactions, item: Item, catalog: Catalog) {
     val editable = configurable || content.type == ItemType.SERVICE_DELIVERY || content.type == ItemType.MAML && (content.isWeather() ||
         !ui.themeOptions[content.id].isNullOrEmpty() || content.parsedIntent()?.getBooleanExtra("mamlEditable", false) == true)
     val replace = remember(item) { ui.activity.assistantWidgets.canReplace(item) }
-    val uninstaller = isApp && !state.locked && (fromDrawer || !state.drawer &&
+    val uninstaller = isApp && (fromDrawer || !state.drawer &&
         entry.info.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM == 0)
     val rowCount = when {
         item.isStack -> if (editable) 5 else 4
@@ -252,7 +252,7 @@ fun ShortcutMenu(ui: Interactions, item: Item, catalog: Catalog) {
                                 fun action(label: Int, icon: ImageVector, onClick: () -> Unit) {
                                     add(MenuAction(label, icon, onClick))
                                 }
-                                if (ui.desktop != null && !state.locked) {
+                                if (ui.desktop != null) {
                                     action(R.string.add_to_home, MiuixIcons.Symbol.Add.toImageVector()) { ui.addToDesktop(item) }
                                 }
                                 if (canEditIcon && entry != null) action(R.string.edit_icon, MiuixIcons.Symbol.Edit.toImageVector()) {
@@ -266,7 +266,7 @@ fun ShortcutMenu(ui: Interactions, item: Item, catalog: Catalog) {
                                 if (uninstaller) action(R.string.uninstall, MiuixIcons.Symbol.Delete.toImageVector()) {
                                     ui.menu = null
                                     ui.activity.open(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", entry.packageName, null)))
-                                } else if ((item.type != ItemType.APP || state.drawer) && !state.locked) {
+                                } else if (item.type != ItemType.APP || state.drawer) {
                                     action(R.string.remove, MiuixIcons.Symbol.Delete.toImageVector()) { ui.remove(setOf(item.id)) }
                                 }
                             }
@@ -513,7 +513,6 @@ fun CustomizeItem(ui: Interactions, item: Item, catalog: Catalog) {
                 TextButton(stringResource(R.string.cancel), ui::back, Modifier.weight(1f))
                 TextButton(stringResource(R.string.done), {
                     ui.home.edit { state ->
-                        if (state.locked) return@edit state
                         var updated = state.workspace
                         if (name != initialTitle) updated = updated.rename(item.id, name)
                         if (columns != item.spanX || rows != item.spanY) {
@@ -535,7 +534,7 @@ private fun AppEntry.iconRequest() = android.os.Bundle().apply {
 
 @Composable
 private fun supportsIconEditor(ui: Interactions, item: Item, entry: AppEntry?): Boolean {
-    if (entry == null || item.type != ItemType.APP || ui.launcherState.locked || item.secondPackage() != null) return false
+    if (entry == null || item.type != ItemType.APP || item.secondPackage() != null) return false
     if (item.isLargeIcon) return true
     val available by produceState(false, entry) {
         value = withContext(Dispatchers.IO) {

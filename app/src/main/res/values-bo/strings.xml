@@ -52,8 +52,6 @@
     <string name="dense_folder">དྲ་མིག་དགུ་མ།</string>
     <string name="wallpaper">རྩིག་ཤོག</string>
     <string name="wallpaper_effect">རྩིག་ཤོག་ནུས་འབྲས།</string>
-    <string name="lock_layout">འགྲེམ་སྟངས་སྒོ་ལྕགས།</string>
-    <string name="locked">ཅོག་ངོས་སྒོ་ལྕགས་བརྒྱབ་ཟིན།</string>
     <string name="set_home_page">གཙོ་བརྙན་སྒྲིག་འགོད།</string>
     <string name="transition">ཤོག་ངོས་བརྗེས་པའི་ཁྱད་ནུས།</string>
     <string name="no_word">ཡིག་མེད་རྣམ་པ།</string>
@@ -91,7 +89,6 @@
     <string name="off">ཁ་རྒྱོབ།</string>
     <string name="layout_title">ཅོག་ངོས་བཀོད་པ།</string>
     <string name="grid">ཅོག་ངོས་བཀོད་སྒྲིག་བྱེད་སྟངས།</string>
-    <string name="lock_full">ཅོག་ངོས་བཀོད་པ་སྒོ་ལྕགས་བརྒྱབ་པ།</string>
     <string name="all_no_word">ཚང་མར་ཡི་གེ་མེད།</string>
     <string name="widget_no_word">ལྷུ་ཆས་ཆུང་ངུ་ཁོ་ནར་ཡི་གེ་མེད་པ་</string>
     <string name="search_min">ཆེས་སྟབས་བདེའི་འཚོལ་ཞིབ།</string>

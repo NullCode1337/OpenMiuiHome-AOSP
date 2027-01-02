@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">വാൾപേപ്പർ</string>
     <string name="wallpaper_effect">ഇഫക്റ്റുകൾ</string>
-    <string name="lock_layout">ഹോം സ്ക്രീൻ ലേഔട്ട് ലോക്കുചെയ്യുക</string>
-    <string name="locked">ഹോം സ്ക്രീന്‍ ലേഔട്ട് ലോക്കുചെയ്തു.</string>
     <string name="set_home_page">ഡിഫോൾട്ട് സ്ക്രീൻ ക്രമീകരിക്കുക</string>
     <string name="transition">ട്രാൻസിഷൻ ഇഫക്റ്റുകൾ</string>
     <string name="no_word">ടെക്സ്റ്റ് കാണിക്കരുത്</string>
@@ -90,7 +88,6 @@
     <string name="off">ഓഫ്</string>
     <string name="layout_title">ഹോം സ്ക്രീൻ ലേഔട്ട്</string>
     <string name="grid">ഹോം സ്ക്രീൻ ലേഔട്ട്</string>
-    <string name="lock_full">ഹോം സ്ക്രീൻ ലേഔട്ട് ലോക്കുചെയ്യുക</string>
     <string name="all_no_word">എവിടെയും</string>
     <string name="widget_no_word">വിജറ്റുകളിൽ</string>
     <string name="search_min">കോംപാക്റ്റ് തിരയൽ</string>

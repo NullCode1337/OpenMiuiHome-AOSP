@@ -116,12 +116,12 @@ internal fun IosRemovalDialog(ui: Interactions, catalog: Catalog) {
             if (item.type == ItemType.APP && entry?.canUninstall() == true) {
                 add(GlasmioAlertButtonSpec(delete, {
                     dismiss()
-                    if (!ui.launcherState.locked) ui.uninstall(entry)
+                    ui.uninstall(entry)
                 }, GlasmioAlertButtonRole.Destructive))
             }
             add(GlasmioAlertButtonSpec(remove, {
                 dismiss()
-                if (!ui.launcherState.locked && ui.launcherState.workspace.items.any { it.id == item.id && it.type == item.type }) {
+                if (ui.launcherState.workspace.items.any { it.id == item.id && it.type == item.type }) {
                     ui.remove(setOf(item.id))
                 }
             }, GlasmioAlertButtonRole.Destructive))
@@ -154,8 +154,8 @@ internal fun IosShortcutMenu(
     val fromLibrary = external && ui.inAppLibrary
     val canAddToHome = ui.desktop != null || fromLibrary && entry != null &&
         state.workspace.items.none { it.appKey() == entry.key }
-    val widgets by produceState(false, entry, state.locked) {
-        if (isApp && !external && !state.locked) {
+    val widgets by produceState(false, entry) {
+        if (isApp && !external) {
             value = withContext(Dispatchers.IO) { ui.activity.widgets.offersWidgets(entry) }
         }
     }
@@ -188,7 +188,7 @@ internal fun IosShortcutMenu(
     val deleteAppLabel = stringResource(R.string.ios_delete_app)
 
     val actions = remember(
-        item, entry, isApp, external, canAddToHome, state.locked, widgets, shortcutData, editable, content,
+        item, entry, isApp, external, canAddToHome, widgets, shortcutData, editable, content,
         editHomeLabel, removeAppLabel, appInfoLabel, showWidgetsLabel, openFolderLabel, editLabel,
         editWidgetLabel, editStackLabel, removeStackLabel, removeLabel, addToHomeLabel, deleteAppLabel,
     ) {
@@ -198,47 +198,41 @@ internal fun IosShortcutMenu(
                     if (editable) {
                         add(IosMenuAction(editWidgetLabel, systemName = "slider.horizontal.3") { ui.editWidget(content) })
                     }
-                    if (!state.locked) {
-                        add(IosMenuAction(editStackLabel, systemName = "square.stack.3d.up") { ui.showStack(item, true) })
-                        add(IosMenuAction(editHomeLabel, systemName = "apps.iphone") {
-                            ui.menu = null
-                            ui.edit()
-                        })
-                        add(IosMenuAction(removeStackLabel, systemName = "minus.circle", destructive = true) {
-                            ui.requestRemoval(item)
-                        })
-                    }
+                    add(IosMenuAction(editStackLabel, systemName = "square.stack.3d.up") { ui.showStack(item, true) })
+                    add(IosMenuAction(editHomeLabel, systemName = "apps.iphone") {
+                        ui.menu = null
+                        ui.edit()
+                    })
+                    add(IosMenuAction(removeStackLabel, systemName = "minus.circle", destructive = true) {
+                        ui.requestRemoval(item)
+                    })
                 }
                 item.isFolder -> {
                     add(IosMenuAction(openFolderLabel, systemName = "folder") {
                         ui.menu = null
                         ui.open(item)
                     })
-                    if (!state.locked) {
-                        add(IosMenuAction(editLabel, systemName = "pencil") {
-                            ui.menu = null
-                            ui.edit()
-                            ui.open(item)
-                        })
-                        add(IosMenuAction(editHomeLabel, systemName = "apps.iphone") {
-                            ui.menu = null
-                            ui.edit()
-                        })
-                    }
+                    add(IosMenuAction(editLabel, systemName = "pencil") {
+                        ui.menu = null
+                        ui.edit()
+                        ui.open(item)
+                    })
+                    add(IosMenuAction(editHomeLabel, systemName = "apps.iphone") {
+                        ui.menu = null
+                        ui.edit()
+                    })
                 }
                 item.isWidget -> {
                     if (editable) {
                         add(IosMenuAction(editWidgetLabel, systemName = "slider.horizontal.3") { ui.editWidget(item) })
                     }
-                    if (!state.locked) {
-                        add(IosMenuAction(editHomeLabel, systemName = "apps.iphone") {
-                            ui.menu = null
-                            ui.edit()
-                        })
-                        add(IosMenuAction(removeLabel, systemName = "minus.circle", destructive = true) {
-                            ui.requestRemoval(item)
-                        })
-                    }
+                    add(IosMenuAction(editHomeLabel, systemName = "apps.iphone") {
+                        ui.menu = null
+                        ui.edit()
+                    })
+                    add(IosMenuAction(removeLabel, systemName = "minus.circle", destructive = true) {
+                        ui.requestRemoval(item)
+                    })
                 }
                 else -> {
                     shortcutData.forEach { (shortcut, bitmap) ->
@@ -259,7 +253,7 @@ internal fun IosShortcutMenu(
                             ),
                         )
                     }
-                    if (canAddToHome && !state.locked) {
+                    if (canAddToHome) {
                         add(IosMenuAction(addToHomeLabel, systemName = "plus") { ui.addToDesktop(item) })
                     }
                     if (widgets && entry != null) {
@@ -274,7 +268,7 @@ internal fun IosShortcutMenu(
                             }
                         })
                     }
-                    if (!external && !state.locked) {
+                    if (!external) {
                         add(IosMenuAction(editHomeLabel, systemName = "apps.iphone") {
                             ui.menu = null
                             ui.edit(keepFolder = true)
@@ -284,7 +278,7 @@ internal fun IosShortcutMenu(
                             ui.requestRemoval(item)
                         })
                     }
-                    if (external && !state.locked && entry?.canUninstall() == true) {
+                    if (external && entry?.canUninstall() == true) {
                         add(IosMenuAction(deleteAppLabel, systemName = "trash", destructive = true) {
                             ui.uninstall(entry)
                         })

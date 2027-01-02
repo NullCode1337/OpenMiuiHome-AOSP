@@ -346,8 +346,7 @@ private fun DrawerContent(ui: Interactions, state: HomeState, catalog: Catalog, 
         Sheet(entry.title, { selected = null }) {
             PreferencesGroup {
                 PreferenceRow(stringResource(R.string.add_to_home)) {
-                    if (state.locked) ui.home.toast(R.string.locked)
-                    else ui.home.layout { it.add(entry.item(), ui.activePage) }
+                    ui.home.layout { it.add(entry.item(), ui.activePage) }
                     selected = null
                     ui.homePressed()
                 }

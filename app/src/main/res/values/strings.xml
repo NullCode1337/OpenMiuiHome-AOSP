@@ -27,7 +27,6 @@
     <string name="home_tool_choice">%1$s does not support %2$s. Available options: %3$s</string>
     <string name="home_tool_updated">Set %1$s to %2$s</string>
     <string name="home_tool_content_missing">Install Content Center from the app store first</string>
-    <string name="home_tool_grid_locked">Unlock the Home screen layout to change the grid</string>
     <string name="home_tool_grid_preview">Preview enabled. Return to the Home screen to choose a grid</string>
     <string name="retry">Try again</string>
     <string name="widget_verify_failed">Couldn\'t verify this widget. Get it again from Themes</string>
@@ -93,8 +92,6 @@
     <string name="wallpaper">Wallpaper</string>
     <string name="wallpaper_effect">Effects</string>
     <string name="add_to_home">Add to Home screen</string>
-    <string name="lock_layout">Lock Home screen layout</string>
-    <string name="locked">Home screen layout is locked.</string>
     <string name="select_count">Selected: %1$d</string>
     <string name="set_home_page">Set default screen</string>
     <string name="transition">Transition effects</string>
@@ -157,7 +154,6 @@
     <string name="off">Off</string>
     <string name="layout_title">Home screen layout</string>
     <string name="grid">Home screen layout</string>
-    <string name="lock_full">Lock Home screen layout</string>
     <string name="all_no_word">Anywhere</string>
     <string name="widget_no_word">On widgets</string>
     <string name="search_min">Compact search</string>

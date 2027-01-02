@@ -52,8 +52,6 @@
     <string name="dense_folder">XXL</string>
     <string name="wallpaper">Slika ozadja</string>
     <string name="wallpaper_effect">Učinki</string>
-    <string name="lock_layout">Zakleni razporeditev Začetnega zaslona</string>
-    <string name="locked">Razporeditev Začetnega zaslona je zaklenjena.</string>
     <string name="set_home_page">Nastavite privzeti zaslon</string>
     <string name="transition">Učinki prehoda</string>
     <string name="no_word">Ne prikaži besedila</string>
@@ -90,7 +88,6 @@
     <string name="off">Izklop</string>
     <string name="layout_title">Razporeditev Začetnega zaslona</string>
     <string name="grid">Razporeditev Začetnega zaslona</string>
-    <string name="lock_full">Zakleni razporeditev Začetnega zaslona</string>
     <string name="all_no_word">Povsod</string>
     <string name="widget_no_word">Na pripomočkih</string>
     <string name="search_min">Zgoščeno iskanje</string>
