@@ -2,6 +2,7 @@ package com.miui.home.recents
 
 import android.animation.ValueAnimator
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Matrix
 import android.graphics.Paint
@@ -14,6 +15,9 @@ import android.view.animation.DecelerateInterpolator
 import androidx.core.animation.doOnEnd
 import com.miui.home.HomeHaptics
 import com.miui.home.home
+import com.miui.home.ui.FactoryArt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.roundToInt
@@ -226,6 +230,12 @@ internal class SidebarSplitAnimator {
 /** Physical edge panel used by the back gesture and edge-hold sidebar split on either side. */
 internal class GestureFeedback(context: Context) : View(context) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG)
+    private val imageBounds = RectF()
+    private var artwork: Pair<Bitmap, Bitmap>? = null
+    private var currentArt: Pair<Bitmap, Bitmap>? = null
+    private val dropWidth get() = currentArt?.first?.width?.toFloat() ?: (28f * density)
+    private val dropHeight get() = currentArt?.first?.height?.toFloat() ?: (286f * density)
     private val drop = buildDroplet()
     private val outline = Path()
     private val bridge = Path()
@@ -237,7 +247,7 @@ internal class GestureFeedback(context: Context) : View(context) {
     private val density get() = resources.displayMetrics.density
     // Wide enough for the 28 dp droplet + 14 dp split offset + 20 dp rubber-band follow + capsule.
     val panelWidth get() = (112f * density).roundToInt()
-    val panelHeight get() = (288f * density).roundToInt()
+    val panelHeight get() = maxOf((288f * density).roundToInt(), artwork?.first?.height ?: 0)
     private var right = false
     private var windowLeft = 0
     private var windowTop = 0
@@ -270,9 +280,14 @@ internal class GestureFeedback(context: Context) : View(context) {
 
     val isSidebarSplit get() = split.active
 
+    suspend fun loadArtwork() {
+        artwork = withContext(Dispatchers.IO) { FactoryArt.backGesture(context) }
+    }
+
     fun prepare(fromRight: Boolean, y: Float, displayWidth: Int, displayHeight: Int): Int {
         stop()
         right = fromRight
+        currentArt = artwork
         val center = y - 20f
         val top = (center - panelHeight / 2f).roundToInt().coerceIn(0, (displayHeight - panelHeight).coerceAtLeast(0))
         windowTop = top
@@ -405,7 +420,7 @@ internal class GestureFeedback(context: Context) : View(context) {
         val capW = split.capsuleWidthDp * density
         val capH = split.capsuleHeightDp * density
         val capR = (split.capsuleRadiusDp * density).coerceAtMost(minOf(capW, capH) * 0.5f)
-        val baseApex = 28f * density * 0.8f
+        val baseApex = dropWidth * 0.8f
         val startX = edge + dir * (baseApex * 0.5f)
         val targetX = edge + dir * (baseApex + 14f * density)
         val centerX = startX + (targetX - startX) * split.splitProgress + dir * split.followX
@@ -421,26 +436,37 @@ internal class GestureFeedback(context: Context) : View(context) {
         val direction = if (right) -1f else 1f
 
         if (!splitting) {
-            val wide = 28f * density * pull
-            val tall = 286f * density
-            transform.setScale(direction * wide / 76f, tall / 775f)
-            transform.postTranslate(edge, origin - tall / 2f)
-            drop.transform(transform, outline)
-            paint.color = 0xCC000000.toInt()
-            paint.style = Paint.Style.FILL
-            canvas.drawPath(outline, paint)
-            paint.style = Paint.Style.STROKE
-            paint.color = 0x20000000
-            paint.strokeWidth = 1f
-            canvas.drawPath(outline, paint)
+            val wide = dropWidth * pull
+            val tall = dropHeight
+            val background = currentArt?.first
+            if (background != null) {
+                val saved = canvas.save()
+                canvas.translate(edge, origin)
+                canvas.scale(direction, 1f)
+                imageBounds.set(0f, -tall / 2f, wide, tall / 2f)
+                bitmapPaint.alpha = 255
+                canvas.drawBitmap(background, null, imageBounds, bitmapPaint)
+                canvas.restoreToCount(saved)
+            } else {
+                transform.setScale(direction * wide / 76f, tall / 775f)
+                transform.postTranslate(edge, origin - tall / 2f)
+                drop.transform(transform, outline)
+                paint.color = 0xCC000000.toInt()
+                paint.style = Paint.Style.FILL
+                canvas.drawPath(outline, paint)
+                paint.style = Paint.Style.STROKE
+                paint.color = 0x20000000
+                paint.strokeWidth = 1f
+                canvas.drawPath(outline, paint)
+            }
             if (arrowAlpha <= 0f || pull < .1f) return
             drawChevron(canvas, edge + direction * wide / 2f, origin, 1f, arrowAlpha)
             return
         }
 
         val dropFactor = split.teardropFactor.coerceAtLeast(0f)
-        val dropWide = 28f * density * pull * dropFactor
-        val dropTall = 286f * density * (0.65f + 0.35f * dropFactor.coerceAtMost(1f))
+        val dropWide = dropWidth * pull * dropFactor
+        val dropTall = dropHeight * (0.65f + 0.35f * dropFactor.coerceAtMost(1f))
         val pose = computeCapsule(width.toFloat(), height.toFloat())
         val layerAlpha = (0xCC * dismissAlpha.coerceIn(0f, 1f)).roundToInt()
 
@@ -502,6 +528,14 @@ internal class GestureFeedback(context: Context) : View(context) {
     }
 
     private fun drawChevron(canvas: Canvas, cx: Float, cy: Float, scale: Float, alpha: Float) {
+        currentArt?.second?.let { arrow ->
+            val halfWidth = arrow.width * scale / 2f
+            val halfHeight = arrow.height * scale / 2f
+            imageBounds.set(cx - halfWidth, cy - halfHeight, cx + halfWidth, cy + halfHeight)
+            bitmapPaint.alpha = (255 * alpha).roundToInt().coerceIn(0, 255)
+            canvas.drawBitmap(arrow, null, imageBounds, bitmapPaint)
+            return
+        }
         val saved = canvas.save()
         canvas.translate(cx, cy)
         canvas.scale(density * 20f / 54f * scale, density * 13f / 36f * scale)

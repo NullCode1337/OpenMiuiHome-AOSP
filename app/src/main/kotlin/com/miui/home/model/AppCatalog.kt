@@ -81,6 +81,8 @@ fun Item.packageName(): String? = parsedIntent()?.let {
     it.component?.packageName ?: it.`package` ?: it.getStringExtra("appPackage")?.takeUnless { value -> value == "null" }
 } ?: provider?.substringBefore('/')
 
+internal val RETAINED_PACKAGES = setOf("com.android.stk", "com.orange.update")
+
 data class Catalog(
     val entries: List<AppEntry>,
     val suppressed: Set<String> = emptySet(),
@@ -92,7 +94,8 @@ data class Catalog(
     private val packages = entries.groupBy { it.packageName to it.key.profile }
 
     // A package update can replace its launcher alias. Repair only a unique
-    // successor in the same profile, and never duplicate a live shortcut.
+    // successor in the same profile, and drop stale duplicate aliases when
+    // the successor is already present in the layout.
     internal fun rebindApplications(state: HomeState): HomeState {
         val hidden = state.hidden.toMutableSet()
         val updated = state.updateLayouts { _, space ->
@@ -100,13 +103,17 @@ data class Catalog(
                 return@updateLayouts space
             }
             val occupied = space.items.mapNotNullTo(hashSetOf()) { it.appKey() }
+            val duplicates = mutableSetOf<Long>()
             var changed = false
             val items = space.items.map { item ->
                 if (item.type != ItemType.APP || item.isAppPair) return@map item
                 val key = item.appKey() ?: return@map item
                 if (key in keyed) return@map item
                 val replacement = find(key) ?: return@map item
-                if (!occupied.add(replacement.key)) return@map item
+                if (!occupied.add(replacement.key)) {
+                    duplicates += item.id
+                    return@map item
+                }
                 val launch = item.parsedIntent() ?: return@map item
                 launch.component = replacement.key.component
                 if (key.key in state.hidden) {
@@ -116,10 +123,27 @@ data class Catalog(
                 changed = true
                 item.copy(intent = launch.toUri(0), title = replacement.title)
             }
-            if (changed) space.copy(items = items) else space
+            val rebound = if (changed) space.copy(items = items) else space
+            if (duplicates.isEmpty()) rebound else rebound.remove(duplicates, compact = false)
         }
         if (hidden == state.hidden) return updated
         return updated.copy(preferences = updated.preferences + (Preference.HIDDEN to hidden.joinToString("\n")))
+    }
+
+    // Matches stock LoaderTask.loadShortcut: prune uninstalled or removed app rows
+    // while keeping hidden, retained, locked-profile, and disabled packages intact.
+    internal fun pruneUnavailableApplications(state: HomeState, retained: (AppKey) -> Boolean): HomeState {
+        if (entries.isEmpty()) return state
+        val hidden = hidden(state)
+        return state.updateLayouts { _, space ->
+            val dead = space.items.filter { item ->
+                if (item.type != ItemType.APP || item.isAppPair) return@filter false
+                val key = item.appKey() ?: return@filter true
+                if (key in keyed || key.key in hidden || key.packageName in RETAINED_PACKAGES) return@filter false
+                !retained(key)
+            }.mapTo(mutableSetOf()) { it.id }
+            if (dead.isEmpty()) space else space.remove(dead, compact = false)
+        }
     }
 
     internal fun isVisible(item: Item, hidden: Set<String>): Boolean {
@@ -127,9 +151,28 @@ data class Catalog(
         return key.key !in hidden && (item.type != ItemType.APP || key in keyed)
     }
 
+    internal fun isItemVisible(state: HomeState, item: Item, hidden: Set<String> = hidden(state)): Boolean {
+        if (item.isWidgetPlaceholder) return false
+        if (!isVisible(item, hidden)) return false
+        if (item.isFolder) {
+            return state.workspace.children(item.id).any { isVisible(it, hidden) }
+        }
+        return true
+    }
+
+    internal fun invisibleIds(state: HomeState): Set<Long> {
+        val hidden = hidden(state)
+        val space = state.workspace
+        val result = hashSetOf<Long>()
+        for (item in space.items) {
+            if (!isItemVisible(state, item, hidden)) result += item.id
+        }
+        return result
+    }
+
     internal fun visibleChildren(state: HomeState, container: Long): List<Item> {
         val hidden = hidden(state)
-        return state.workspace.children(container).filter { isVisible(it, hidden) }
+        return state.workspace.children(container).filter { isItemVisible(state, it, hidden) }
     }
 
     fun find(key: AppKey?): AppEntry? = key?.let {
@@ -409,6 +452,40 @@ class AppCatalog(private val context: Context) {
     } catch (_: SecurityException) {
         // A locked or unavailable profile is not an uninstall.
         true
+    }
+
+    internal fun isRetainedActivity(key: AppKey): Boolean {
+        if (key.packageName in RETAINED_PACKAGES) return true
+        if (key.packageName == context.packageName || key.packageName == "com.miui.home" || excludes(key.component)) {
+            return false
+        }
+        val user = users.getUserForSerialNumber(key.profile) ?: return false
+        if (!users.isUserUnlocked(user)) return true
+        val appInfo = try {
+            launcher.getApplicationInfo(key.packageName, 0, user)
+        } catch (_: android.content.pm.PackageManager.NameNotFoundException) {
+            return false
+        } catch (_: SecurityException) {
+            return true
+        }
+        if (!appInfo.enabled || (appInfo.flags and android.content.pm.ApplicationInfo.FLAG_SUSPENDED) != 0) {
+            return true
+        }
+        if (user == Process.myUserHandle()) {
+            return try {
+                @Suppress("DEPRECATION")
+                context.packageManager.getActivityInfo(
+                    key.component,
+                    android.content.pm.PackageManager.MATCH_DISABLED_COMPONENTS,
+                )
+                true
+            } catch (_: android.content.pm.PackageManager.NameNotFoundException) {
+                false
+            } catch (_: Exception) {
+                true
+            }
+        }
+        return true
     }
 }
 

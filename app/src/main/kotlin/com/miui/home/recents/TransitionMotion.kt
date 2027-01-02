@@ -107,8 +107,62 @@ internal fun backPull(distanceDp: Float): Float {
     return .8f + friction((amount - .8f) / 2f)
 }
 
-internal fun shouldCommitBack(distance: Float, density: Float, timeMillis: Long): Boolean =
-    distance > 55f * density || distance >= 20f && distance / timeMillis.coerceAtLeast(1L) > 2f
+/** GestureStubViewWindow measures the signed horizontal travel in the last 80 ms. */
+internal class BackMotionHistory {
+    private val windowMs = 80
+    private val times = LongArray(windowMs + 1)
+    private val heights = FloatArray(times.size)
+    private val offsets = FloatArray(times.size)
+    private var first = 0
+    private var last = 0
+
+    fun reset(time: Long, y: Float = 0f) {
+        first = 0
+        last = 0
+        times[0] = time
+        heights[0] = y
+        offsets[0] = 0f
+    }
+
+    fun add(time: Long, inward: Float, y: Float = 0f) {
+        if (time < times[last]) return
+        if (time > times[last]) {
+            while (first != last && time - times[first] > windowMs) first = (first + 1) % times.size
+            if (time - times[last] > windowMs) first = last
+            else last = (last + 1) % times.size
+        }
+        times[last] = time
+        heights[last] = y
+        offsets[last] = inward
+    }
+
+    fun velocity(): Float? = if (first == last) null else
+        (offsets[last] - offsets[first]) / (times[last] - times[first])
+
+    // Once the sidebar has separated, stock uses the two-axis speed to
+    // distinguish a final kick from a stationary sidebar release.
+    fun sidebarRelease(distance: Float, density: Float, split: Boolean): BackRelease {
+        val vx = velocity()
+        if (vx != null) {
+            val vy = (heights[last] - heights[first]) / (times[last] - times[first])
+            if (kotlin.math.hypot(vx, vy) >= 1f) {
+                if (vx > 0f && distance > 55f * density) return BackRelease.BACK
+                if (vx <= 0f) return if (distance < 78f * density) BackRelease.CANCEL else BackRelease.SIDEBAR
+            }
+        }
+        if (split) return BackRelease.SIDEBAR
+        return if (distance > 55f * density) BackRelease.BACK else BackRelease.CANCEL
+    }
+}
+
+internal enum class BackRelease { BACK, CANCEL, SIDEBAR }
+
+internal fun shouldCommitBack(distance: Float, density: Float, timeMillis: Long, velocity: Float? = null): Boolean {
+    val crossed = distance > 55f * density
+    val finish = crossed || distance >= 20f && distance / timeMillis.coerceAtLeast(1L) > 2f
+    if (!finish || velocity == null) return finish
+    return if (abs(velocity) >= 1f) velocity > 0f else crossed
+}
 
 // MiuiBackGestureHook dispatches explicit shell progress against the full
 // display width, even when the system tracker uses a nonlinear threshold.
@@ -402,12 +456,14 @@ internal class TransitionMotion(
     private val island: Boolean = false,
     private val ios: Boolean = false,
     fromTask: Boolean = false,
+    cardReturn: Boolean = false,
 ) {
     private val deckLaunch = ios && opening && fromTask && !overview && !island
+    private val gestureReturn = ios && opening && cardReturn && !overview && !island
     private val y = relativeY.toDouble().coerceIn(0.0, 1.0)
     private val response = .45 + .05 * y
     private val center = if (ios) when {
-        deckLaunch -> SpringMotion(IOS_CRITICALLY_DAMPED_DAMPING, IOS_CRITICALLY_DAMPED_RESPONSE)
+        deckLaunch || gestureReturn -> SpringMotion(IOS_CRITICALLY_DAMPED_DAMPING, IOS_CRITICALLY_DAMPED_RESPONSE)
         overview -> SpringMotion(IOS_OVERVIEW_DAMPING, IOS_OVERVIEW_RESPONSE)
         opening -> SpringMotion(IOS_OPEN_DAMPING, iosOpenResponse(y))
         else -> SpringMotion(iosClosePositionDamping(y), iosClosePositionResponse(y))
@@ -432,7 +488,7 @@ internal class TransitionMotion(
         SpringMotion(IOS_BACKDROP_BLUR_DAMPING, IOS_BACKDROP_BLUR_RESPONSE)
     } else SpringMotion(.95, if (opening) .30 else .45)
     // iOS 27.2 Genie asymmetric leading vs trailing corner springs (`SBSwitcherGenieEffectView`).
-    private val genieActive = ios && !overview && !island && !deckLaunch
+    private val genieActive = ios && !overview && !island && !deckLaunch && !gestureReturn
     private val genieY = if (genieActive) iosGenieAmountY(y, opening) else 0.0
     private val genieTopCorner = if (genieActive) {
         SpringMotion(if (opening) 1.0 else IOS_CLOSE_LAYOUT_DAMPING, iosGenieRowResponse(if (opening) iosOpenResponse(y) else iosCloseLayoutResponse(y), genieY, 0.0, opening).coerceIn(0.18, 0.44))
@@ -442,7 +498,7 @@ internal class TransitionMotion(
     } else null
     private val rotation get() = if (opening) openRotation else closeRotation
     val duration = when {
-        deckLaunch -> .56f
+        deckLaunch || gestureReturn -> .56f
         overview -> if (ios) .78f else .79f
         opening -> if (ios) .48f else .55f
         island -> .82f
@@ -756,11 +812,38 @@ internal class RecentLayout(
         return pageForIndex(next, count - 1)
     }
 
-    fun interpolatedDeckShift(rank: Float, page: Float, delta: Float, count: Int): Float {
-        fun position(index: Float) = shift(index, page, depth(index, page, count), count)
-        val lower = floor(rank + delta)
-        val from = position(lower)
-        return from + (position(lower + 1f) - from) * (rank + delta - lower)
+    fun pageAfterDeckRemoval(page: Float, previous: List<Int>, current: List<Int>): Float {
+        if (current.size <= 1) return 0f
+        val focus = (page - pageBias).roundToInt().coerceIn(previous.indices)
+        val retained = current.indexOf(previous[focus])
+        val next = if (retained >= 0) retained else previous.take(focus).count { it in current }
+        return pageForIndex(next.coerceAtMost(current.lastIndex), current.size)
+    }
+
+    data class DeckPlacement(val shift: Float, val depth: Float)
+
+    // SBSwipeToKillSwitcherModifier interpolates projected frames. An interior
+    // page has a bias that disappears at the edge, so ranks alone cannot
+    // reproduce the destination frame.
+    fun deckPlacement(index: Int, page: Float, ids: List<Int>, lifts: Map<Int, Float>): DeckPlacement {
+        val rank = index.toFloat()
+        val startDepth = depth(rank, page, ids.size)
+        val start = shift(rank, page, startDepth, ids.size)
+        var position = start
+        var currentDepth = startDepth
+        lifts.forEach { (id, fraction) ->
+            val removed = ids.indexOf(id)
+            if (removed >= 0 && removed != index) {
+                val nextPage = pageAfterDeckRemoval(page, removed, ids.size)
+                val nextRank = if (removed < index) rank - 1f else rank
+                val count = ids.size - 1
+                val endDepth = depth(nextRank, nextPage, count)
+                val end = shift(nextRank, nextPage, endDepth, count)
+                position += (end - start) * fraction
+                currentDepth += (endDepth - startDepth) * fraction
+            }
+        }
+        return DeckPlacement(position, currentDepth)
     }
 
     fun top(count: Int): Float {

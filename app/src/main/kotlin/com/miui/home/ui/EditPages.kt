@@ -86,13 +86,13 @@ internal fun EditThumbnails(ui: Interactions, state: HomeState, catalog: Catalog
 }
 
 @Composable
-private fun PageContents(
+internal fun PageContents(
     ui: Interactions, state: HomeState, catalog: Catalog, page: Long, modifier: Modifier, onPick: () -> Unit,
 ) {
     val space = state.workspace
     val entries = remember(space, state.hidden, catalog, page) {
         val hidden = catalog.hidden(state)
-        space.items.filter { it.onDesktop && it.cell.screen == page && catalog.isVisible(it, hidden) }
+        space.items.filter { it.onDesktop && it.cell.screen == page && catalog.isItemVisible(state, it, hidden) }
     }
     BoxWithConstraints(modifier) {
         val dx = maxWidth / space.grid.columns

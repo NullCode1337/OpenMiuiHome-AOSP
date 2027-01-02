@@ -327,7 +327,8 @@ internal class OverviewMotion(private val app: HomeApplication) {
 
     /** Drop the previous deck before Shell hands the window back to the application. */
     fun finishTaskLaunch(taskId: Int) {
-        if (inline && app.transitions.motion.openingTask == taskId) {
+        val opening = app.transitions.motion.openingTask
+        if (inline && (opening == null || opening == taskId)) {
             close(animateWallpaper = false)
         }
     }

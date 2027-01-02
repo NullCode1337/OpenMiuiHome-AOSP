@@ -623,7 +623,10 @@ internal fun iosEditCaptureHeight(metrics: Geometry) =
 internal fun IosEditOverlayBar(
     ui: Interactions,
     modifier: Modifier = Modifier,
-    onAdd: (() -> Unit)? = ui::openWidgetPicker,
+    onAdd: (() -> Unit)? = null,
+    useEditMenu: Boolean = false,
+    showEditMenuButton: Boolean = true,
+    editMenuButtonVisibility: () -> Float = { if (showEditMenuButton) 1f else 0f },
     onDone: () -> Unit = ui::homePressed,
 ) {
     val ink = LocalHomeInk.current
@@ -633,13 +636,12 @@ internal fun IosEditOverlayBar(
             val window = ui.activity.window
             val controller = WindowCompat.getInsetsController(window, window.decorView)
             val status = WindowInsetsCompat.Type.statusBars()
-            val restore = window.decorView.rootWindowInsets?.isVisible(WindowInsets.Type.statusBars()) != false
             val behavior = controller.systemBarsBehavior
             controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             controller.hide(status)
             onStopOrDispose {
                 controller.systemBarsBehavior = behavior
-                if (restore) controller.show(status)
+                controller.show(status)
             }
         }
     }
@@ -654,12 +656,25 @@ internal fun IosEditOverlayBar(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (onAdd == null) Spacer(target)
-        else Box(target.clickable(interactionSource = null, indication = null, onClick = onAdd),
-            contentAlignment = Alignment.Center) {
-            IosDesktopGlass(button, ContinuousCapsule, IosGlass.Search, clipForeground = false) {
-                SfIcon("plus", stringResource(R.string.ios_add_widget), size = (15f * unit).dp, tint = ink)
+        when {
+            useEditMenu -> IosEditMenuButton(
+                ui = ui,
+                ink = ink,
+                unit = unit,
+                targetModifier = target,
+                buttonModifier = button,
+                enabled = showEditMenuButton,
+                visibility = editMenuButtonVisibility,
+            )
+            onAdd != null -> Box(
+                target.clickable(interactionSource = null, indication = null, onClick = onAdd),
+                contentAlignment = Alignment.Center,
+            ) {
+                IosDesktopGlass(button, ContinuousCapsule, IosGlass.Search, clipForeground = false) {
+                    SfIcon("plus", stringResource(R.string.ios_add_widget), size = (15f * unit).dp, tint = ink)
+                }
             }
+            else -> Spacer(target)
         }
         Box(target.clickable(interactionSource = null, indication = null, onClick = onDone),
             contentAlignment = Alignment.Center) {

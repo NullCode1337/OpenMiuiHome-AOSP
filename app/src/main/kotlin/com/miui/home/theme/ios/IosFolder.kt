@@ -298,21 +298,26 @@ private fun IosFolderLayout.Content(
             }
         }
     }
-    val moving = ui.draggingId
+    val moving = ui.activeDragId
+    val settlingSlot = ui.settlingDrop?.takeIf {
+        it.folderTarget?.first == folder.id && state.workspace === it.baselineWorkspace
+    }
     val outside = ui.outsideFolder
-    LaunchedEffect(moving, outside, closing) {
-        if (moving != null && outside && !closing) {
+    LaunchedEffect(ui.draggingId, outside, closing) {
+        val dragging = ui.draggingId ?: return@LaunchedEffect
+        if (outside && !closing) {
             delay(250L)
-            if (ui.draggingId == moving && ui.outsideFolder && ui.folderId == folder.id) ui.folderId = null
+            if (ui.draggingId == dragging && ui.outsideFolder && ui.folderId == folder.id) ui.folderId = null
         }
     }
-    val dropIndex by remember(zone, closing) {
+    val dropIndex by remember(zone, closing, settlingSlot) {
         derivedStateOf {
             if (closing || ui.outsideFolder) null
             else ui.drag?.takeIf { it.item.isShortcut }?.let { zone.index(it.center, it.item) }
+                ?: settlingSlot?.folderTarget?.second
         }
     }
-    val draggedItem by remember(ui) { derivedStateOf { ui.drag?.item } }
+    val draggedItem by remember(ui, settlingSlot) { derivedStateOf { ui.drag?.item ?: settlingSlot?.drag?.item } }
     val pages = remember(children, draggedItem, dropIndex, capacity) {
         val item = draggedItem
         val target = dropIndex

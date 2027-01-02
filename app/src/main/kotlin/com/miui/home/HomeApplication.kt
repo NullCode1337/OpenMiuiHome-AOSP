@@ -147,6 +147,10 @@ class HomeApplication : Application() {
     @Volatile internal var userPresent: java.lang.ref.WeakReference<com.miui.home.launcher.UserPresentAnimation>? = null
     val visible = MutableStateFlow(false)
     var resumed = false
+    var launcherFocused = false
+    var overviewWindowFocused = false
+    var recentsResumed = false
+    val overviewFocused get() = launcherFocused || overviewWindowFocused || recentsResumed
     internal var gestureLesson: ((android.view.MotionEvent) -> Boolean)? = null
     @Volatile internal var intentBallReady: ((String) -> android.os.Bundle?)? = null
     val desktopFocused get() = (resumed || transitions.returning != null) && !transitions.launching
@@ -547,7 +551,11 @@ class HomeApplication : Application() {
         // Repair existing rows before the tablet inventory or an install
         // callback can append the new component as a second icon.
         if (current.value == null) installed.value = catalog
-        change(catalog::rebindApplications)
+        val unlocked = getSystemService<UserManager>()?.isUserUnlocked == true
+        change { state ->
+            val rebound = catalog.rebindApplications(state)
+            if (unlocked) catalog.pruneUnavailableApplications(rebound, apps::isRetainedActivity) else rebound
+        }
         installed.value = catalog
         if (catalog.storedGames.isNotEmpty() || isLauncherTablet()) change { state ->
             val next = if (state.laptop) state else state.syncGameSpace(catalog)

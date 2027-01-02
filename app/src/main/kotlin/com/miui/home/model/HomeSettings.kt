@@ -6,6 +6,13 @@ object Preference {
     const val IOS_LIBRARY_BADGES = "ios_badges_in_app_library"
     const val IOS_ADD_TO_HOME = "ios_add_to_home"
     const val IOS_LARGE_ICONS = "ios_large_icons"
+    const val IOS_ICON_STYLE = "ios_icon_style"
+    const val IOS_ICON_VARIANT_DARK = "ios_icon_variant_dark"
+    const val IOS_ICON_VARIANT_CLEAR = "ios_icon_variant_clear"
+    const val IOS_ICON_VARIANT_TINTED = "ios_icon_variant_tinted"
+    const val IOS_TINT_HUE = "ios_tint_hue"
+    const val IOS_TINT_LUMA = "ios_tint_luma"
+    const val IOS_WALLPAPER_DIM = "ios_wallpaper_dim"
     const val IOS_DOCK_RECENTS = "ios_dock_recents"
     const val IOS_DOCK_LIBRARY = "ios_dock_library"
     const val MODE = "launcher_mode"
@@ -66,6 +73,10 @@ object Preference {
         DRAWER_SCROLL to listOf("bar", "letters"),
         DOUBLE_TAP_MODE to listOf("privileged", "device_admin"),
         FREEFORM_MODE to listOf("lmo", "lmo_root", "native"),
+        IOS_ICON_STYLE to listOf("default", "dark", "clear", "tinted"),
+        IOS_ICON_VARIANT_DARK to listOf("always", "auto"),
+        IOS_ICON_VARIANT_CLEAR to listOf("auto", "light", "dark"),
+        IOS_ICON_VARIANT_TINTED to listOf("auto", "light", "dark"),
     )
     val toggles = mapOf(
         LOCK to false, FILL to true, DOUBLE_TAP to false, ASSISTANT to true,
@@ -74,7 +85,8 @@ object Preference {
         BADGES to true, AUTO_SEARCH to false, MEMORY to false, LEGACY_WATERFALL to false,
         DOCK_ASSISTANT to true, DOCK_SEARCH to true,
         IOS_SHOW_SEARCH to true, IOS_LIBRARY_BADGES to false, IOS_ADD_TO_HOME to true,
-        IOS_LARGE_ICONS to false, IOS_DOCK_RECENTS to true, IOS_DOCK_LIBRARY to true,
+        IOS_LARGE_ICONS to false, IOS_WALLPAPER_DIM to false,
+        IOS_DOCK_RECENTS to true, IOS_DOCK_LIBRARY to true,
     )
 }
 
@@ -92,6 +104,51 @@ data class HomeState(
     val laptop get() = mode == LAPTOP
     internal val layoutKey get() = layoutOverride ?: mode
     private fun stackKey(id: Long) = "widget_stack_top_id_${layoutKey}_$id"
+    private fun hiddenPagesKey(layout: String = layoutKey) = "ios_hidden_pages_$layout"
+
+    fun iosHiddenPages(): Set<Long> {
+        val raw = preferences[hiddenPagesKey()].orEmpty()
+        if (raw.isEmpty()) return emptySet()
+        val existing = workspace.screens.toHashSet()
+        val parsed = raw.split('\n').mapNotNullTo(linkedSetOf()) { it.toLongOrNull()?.takeIf(existing::contains) }
+        if (parsed.size >= workspace.screens.size && workspace.screens.isNotEmpty()) {
+            parsed.remove(workspace.screens.first())
+        }
+        return parsed
+    }
+
+    fun iosVisibleScreens(): List<Long> {
+        val hidden = iosHiddenPages()
+        if (hidden.isEmpty()) return workspace.screens
+        return workspace.screens.filterNot { it in hidden }.ifEmpty { workspace.screens.take(1) }
+    }
+
+    fun setIosPageHidden(screenId: Long, hidden: Boolean): HomeState {
+        if (screenId !in workspace.screens) return this
+        val current = iosHiddenPages().toMutableSet()
+        if (hidden) {
+            if (workspace.screens.count { it != screenId && it !in current } < 1) return this
+            if (!current.add(screenId)) return this
+        } else {
+            if (!current.remove(screenId)) return this
+        }
+        val key = hiddenPagesKey()
+        val updated = if (current.isEmpty()) preferences - key else preferences + (key to current.joinToString("\n"))
+        return copy(preferences = updated)
+    }
+
+    fun deleteIosPage(screenId: Long): HomeState {
+        val nextWorkspace = workspace.deletePage(screenId)
+        if (nextWorkspace === workspace) return this
+        val retained = nextWorkspace.screens.toHashSet()
+        val current = iosHiddenPages().filterTo(linkedSetOf()) { it in retained }
+        if (current.size >= nextWorkspace.screens.size && nextWorkspace.screens.isNotEmpty()) {
+            current.remove(nextWorkspace.screens.first())
+        }
+        val key = hiddenPagesKey()
+        val updated = if (current.isEmpty()) preferences - key else preferences + (key to current.joinToString("\n"))
+        return copy(workspace = nextWorkspace, preferences = updated).clearMissingStackSelections()
+    }
 
     // The provider, backups and system preferences always see the primary layout.
     internal fun primaryLayout(): HomeState {
@@ -179,6 +236,8 @@ data class HomeState(
             Preference.DRAWER_SCROLL -> "letters"
             Preference.SCALE -> defaultScale.toString()
             Preference.DRAWER_ALPHA -> "1"
+            Preference.IOS_TINT_HUE -> "210"
+            Preference.IOS_TINT_LUMA -> "0.65"
             else -> Preference.choices[key]?.first() ?: Preference.toggles[key]?.toString().orEmpty()
         }
     }
@@ -235,7 +294,8 @@ data class HomeState(
         }
         if (laptop && (key == Preference.MODE || key == Preference.GRID)) return null
         if (key !in Preference.toggles && key !in Preference.choices && key !in setOf(
-                Preference.GRID, Preference.SCALE, Preference.DRAWER_ALPHA)) return null
+                Preference.GRID, Preference.SCALE, Preference.DRAWER_ALPHA,
+                Preference.IOS_TINT_HUE, Preference.IOS_TINT_LUMA)) return null
         if (get(key) == value) return this
         if (key == Preference.GRID) {
             val grid = Grid.parse(value) ?: return null
@@ -245,8 +305,10 @@ data class HomeState(
                 next.copy(preferences = preferences - Preference.SCALE) else next
         }
         val valid = when (key) {
-            Preference.DRAWER_ALPHA -> value.toFloatOrNull()?.let { it in 0f..1f } == true
-            Preference.SCALE -> value.toFloatOrNull()?.let { it in .52f..maximumScale } == true
+            Preference.DRAWER_ALPHA -> value.toFloatOrNull()?.let { it.isFinite() && it in 0f..1f } == true
+            Preference.SCALE -> value.toFloatOrNull()?.let { it.isFinite() && it in .52f..maximumScale } == true
+            Preference.IOS_TINT_HUE -> value.toFloatOrNull()?.let { it.isFinite() && it in 0f..360f } == true
+            Preference.IOS_TINT_LUMA -> value.toFloatOrNull()?.let { it.isFinite() && it in 0f..1f } == true
             in Preference.toggles -> value.toBooleanStrictOrNull() != null
             else -> value in Preference.choices[key].orEmpty()
         }

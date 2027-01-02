@@ -596,27 +596,29 @@ data class Workspace(
         return neighbors
     }
 
-    fun place(item: Item, target: Cell, combine: Boolean): Workspace {
+    fun place(item: Item, target: Cell, combine: Boolean, invisible: Set<Long> = emptySet()): Workspace {
         if (!item.isShortcut) return this
         val incoming = item.copy(id = nextId, cell = Cell(-1, -1, -1))
         val draft = copy(items = items + incoming)
-        val partner = if (target.container == HOTSEAT && combine) items.find { it.covers(target) && it.isShortcut } else null
+        val partner = if (target.container == HOTSEAT && combine) {
+            items.find { it.id !in invisible && it.covers(target) && it.isShortcut }
+        } else null
         val updated = if (partner != null) draft.makeFolder(setOf(partner.id, incoming.id), partner.id)
-            else draft.move(incoming.id, target, combine)
+            else draft.move(incoming.id, target, combine, invisible)
         return if (updated === draft || updated.items.any { it.id == incoming.id && it.cell == incoming.cell }) this else updated
     }
 
-    fun move(id: Long, target: Cell, combine: Boolean = true): Workspace {
+    fun move(id: Long, target: Cell, combine: Boolean = true, invisible: Set<Long> = emptySet()): Workspace {
         val from = items.firstOrNull { it.id == id } ?: return this
         if (target.container > 0) return putInFolder(from, target.container, target.x)
         if (from.cell == target) return this
-        if (target.container == HOTSEAT) return moveToDock(from, target.x)
+        if (target.container == HOTSEAT) return moveToDock(from, target.x, invisible)
         if (target.container != DESKTOP || target.screen !in screens && target.screen != nextScreen) return this
         val moved = from.copy(cell = target.copy(
             x = target.x.coerceIn(0, grid.columns - from.spanX),
             y = target.y.coerceIn(0, grid.rows - from.spanY)
         ))
-        val hit = items.firstOrNull { it.id != id && it.covers(target) }
+        val hit = items.firstOrNull { it.id != id && it.id !in invisible && it.covers(target) }
         if (combine && from.isWidget && hit != null && hit.isWidget && !from.isStack &&
             from.spanX == hit.spanX && from.spanY == hit.spanY
         ) return stack(from, hit)
@@ -631,7 +633,7 @@ data class Workspace(
         }
         val pages = if (target.screen in screens) screens else screens + target.screen
         return copy(screens = pages, items = listOf(moved) + others)
-            .collapseFolders().arrange().trimPages()
+            .collapseFolders().arrange(invisible = invisible).trimPages()
     }
 
     private fun stack(incoming: Item, target: Item): Workspace {
@@ -691,15 +693,18 @@ data class Workspace(
         return copy(items = items.filterNot { it.cell.container == id } + rotated)
     }
 
-    private fun moveToDock(from: Item, x: Int): Workspace {
+    private fun moveToDock(from: Item, x: Int, invisible: Set<Long> = emptySet()): Workspace {
         if (from.isWidget || from.spanX != 1 || from.spanY != 1) return this
-        val dock = children(HOTSEAT).filterNot { it.id == from.id }.toMutableList()
-        if (dock.size >= grid.dockCapacity) return this
-        dock.add(x.coerceIn(0, dock.size), from)
+        val allDock = children(HOTSEAT).filterNot { it.id == from.id }
+        val visibleDock = allDock.filterNot { it.id in invisible }.toMutableList()
+        val hiddenDock = allDock.filter { it.id in invisible }
+        if (visibleDock.size >= grid.dockCapacity) return this
+        visibleDock.add(x.coerceIn(0, visibleDock.size), from)
+        val dock = visibleDock + hiddenDock
         val others = items.filterNot { it.inDock || it.id == from.id }
         return copy(items = others + dock.mapIndexed { index, item ->
             item.copy(cell = Cell(0, index, 0, HOTSEAT))
-        }).collapseFolders().arrange().trimPages()
+        }).collapseFolders().arrange(invisible = invisible).trimPages()
     }
 
     private fun putInFolder(from: Item, folder: Long, position: Int = Int.MAX_VALUE): Workspace {
@@ -715,13 +720,19 @@ data class Workspace(
         }).collapseFolders().arrange().trimPages()
     }
 
-    fun moveSelection(id: Long, selected: Set<Long>, target: Cell, combine: Boolean): Workspace {
-        if (id !in selected || selected.size < 2 || target.container == HOTSEAT) return move(id, target, combine)
-        val start = items.find { it.id == id && it.isShortcut } ?: return move(id, target, combine)
+    fun moveSelection(
+        id: Long,
+        selected: Set<Long>,
+        target: Cell,
+        combine: Boolean,
+        invisible: Set<Long> = emptySet(),
+    ): Workspace {
+        if (id !in selected || selected.size < 2 || target.container == HOTSEAT) return move(id, target, combine, invisible)
+        val start = items.find { it.id == id && it.isShortcut } ?: return move(id, target, combine, invisible)
         val others = selected - id
         val batch = items.filter { it.id in others && it.isShortcut }
-        if (batch.isEmpty()) return move(id, target, combine)
-        val hovered = items.find { it.covers(target) }
+        if (batch.isEmpty()) return move(id, target, combine, invisible)
+        val hovered = items.find { it.id !in invisible && it.covers(target) }
         if (hovered?.id in selected) return this
         val destination = when {
             target.container > 0 -> target.container
@@ -739,13 +750,13 @@ data class Workspace(
             return copy(items = rest + members.mapIndexed { rank, item ->
                 val y = if (item.cell.container == destination) item.cell.y else 0
                 item.copy(cell = Cell(-1, rank, y, destination))
-            }).collapseFolders().arrange().trimPages()
+            }).collapseFolders().arrange(invisible = invisible).trimPages()
         }
         if (target.container != DESKTOP || target.screen !in screens && target.screen != nextScreen) return this
         val staged = copy(items = items.filterNot { it in batch })
-        val moved = staged.move(id, target, combine = false)
+        val moved = staged.move(id, target, combine = false, invisible = invisible)
         val overflow = batch.map { it.copy(cell = Cell(target.screen, -1, -1)) }
-        return moved.copy(items = moved.items + overflow).arrange().trimPages()
+        return moved.copy(items = moved.items + overflow).arrange(invisible = invisible).trimPages()
     }
 
     fun moveToScreen(ids: Set<Long>, destination: Long): Workspace {
@@ -834,6 +845,15 @@ data class Workspace(
     internal fun deleteEmptyPage(id: Long): Workspace =
         if (canDeletePage(id)) keepPages(screens - id) else this
 
+    internal fun deletePage(id: Long): Workspace {
+        if (screens.size <= 1 || id !in screens || pageType(id) == QUICK_CALL_SCREEN) return this
+        val type = pageType(id)
+        if (screens.none { it != id && pageType(it) == type }) return this
+        val pageItems = items.filter { it.onDesktop && it.cell.screen == id }.mapTo(mutableSetOf()) { it.id }
+        val remaining = if (pageItems.isEmpty()) items else items.filterNot { it.id in pageItems || it.cell.container in pageItems }
+        return copy(items = remaining).keepPages(screens - id)
+    }
+
     // A default page may be deleted. Keep one page per screen type and
     // promote the first ordinary page, as Workspace.onDefaultScreenDelete does.
     internal fun trimPages(): Workspace {
@@ -868,7 +888,7 @@ data class Workspace(
 
     // Reserve valid rectangles before relocating conflicts, so an overflow never
     // displaces an unrelated item on a later page.
-    fun arrange(compact: Boolean = false): Workspace {
+    fun arrange(compact: Boolean = false, invisible: Set<Long> = emptySet()): Workspace {
         val pages = screens.distinct().ifEmpty { listOf(1L) }.toMutableList()
         val folders = items.filter { it.isFolder }.mapTo(mutableSetOf()) { it.id }
         val stacks = items.filter { it.isStack }.mapTo(mutableSetOf()) { it.id }
@@ -876,13 +896,16 @@ data class Workspace(
         val pending = mutableListOf<Item>()
         val dock = mutableListOf<Item>()
         val members = mutableListOf<Item>()
-        val candidates = when {
+        val baseCandidates = when {
             compact -> items.sortedWith(compareBy<Item> { pages.indexOf(it.cell.screen) }
                 .thenBy { it.cell.y }.thenBy { it.cell.x })
             grid.columns == 5 && items.any { it.onDesktop && it.isSyncClock && it.spanX == 4 } ->
                 items.sortedBy { it.onDesktop && it.isSyncClock }
             else -> items
         }
+        // Always place visible items before hidden/unavailable rows so a retained ghost
+        // entry never displaces a visible icon or steals a dock slot.
+        val candidates = if (invisible.isEmpty()) baseCandidates else baseCandidates.sortedBy { it.id in invisible }
 
         for (original in candidates) {
             val item = original.onGrid(grid)
@@ -919,9 +942,14 @@ data class Workspace(
                 }
             }
             if (candidate == null) {
-                val page = pages.max() + 1
-                pages += page
-                candidate = Cell(page, 0, 0)
+                if (item.id in invisible && item.onDesktop && item.cell.screen in pages && item.fits(grid)) {
+                    // Never spawn a blank page just to house a retained invisible row.
+                    candidate = item.cell
+                } else {
+                    val page = pages.max() + 1
+                    pages += page
+                    candidate = Cell(page, 0, 0)
+                }
             }
             placed += item.copy(cell = candidate, spanX = width, spanY = height)
         }

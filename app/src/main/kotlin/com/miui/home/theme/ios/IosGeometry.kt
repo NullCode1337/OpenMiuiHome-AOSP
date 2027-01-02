@@ -187,6 +187,7 @@ internal data class IosDesktopMetrics(
             columns: Int,
             rows: Int,
             displayCornerRadiusPx: Float = 44f * unit,
+            largeIcons: Boolean = false,
         ): IosDesktopMetrics {
             val safeUnit = unit.coerceAtLeast(.01f)
             val cols = columns.coerceAtLeast(1)
@@ -197,12 +198,13 @@ internal data class IosDesktopMetrics(
             val radiusDp = displayCornerRadiusPx / safeUnit
             val wideCorners = radiusDp >= 58f
             val modern = radiusDp >= 52f
-            val iconDp = when {
+            val baseIconDp = when {
                 widthDp >= 418f -> 68f
                 widthDp >= 374f -> 64f
                 widthDp >= 350f -> 60f
                 else -> 56f
             }
+            val iconDp = if (largeIcons) baseIconDp + 8f else baseIconDp
             val sideDp = when {
                 wideCorners && widthDp >= 400f -> 17f
                 widthDp >= 418f || modern && widthDp < 388f -> 14f
@@ -212,9 +214,11 @@ internal data class IosDesktopMetrics(
             }
             val usable = (height - statusBar).coerceAtLeast(1f)
             // Short windows need a smaller vertical scale to reserve the label and search lanes.
-            val verticalUnit = min(safeUnit, usable / ((iconDp + 22f) * rowCount + iconDp + 146f))
+            val rowAllowance = if (largeIcons) 10f else 22f
+            val verticalUnit = min(safeUnit, usable / ((iconDp + rowAllowance) * rowCount + iconDp + 146f))
             val side = (sideDp * verticalUnit).roundToInt().toFloat()
-            val maxByWidth = (width - (cols + 1) * 12f * safeUnit) / cols
+            val minGapDp = if (largeIcons) 8f else 12f
+            val maxByWidth = (width - (cols + 1) * minGapDp * safeUnit) / cols
             val icon = min(iconDp * verticalUnit, maxByWidth)
                 .roundToInt().coerceAtLeast(1).toFloat()
 
@@ -234,7 +238,7 @@ internal data class IosDesktopMetrics(
             val concentric = max(displayCornerRadiusPx - side, icon * IOS_ICON_CORNER_RATIO + listInset - side)
             val radius = (concentric - adjustment * safeUnit).coerceIn(0f, dock.height * .5f)
             val label = min(12f * verticalUnit, icon * .22f)
-            val caption = label * 1.66f
+            val caption = if (largeIcons) 0f else label * 1.66f
             val topPadding = when {
                 wideCorners -> 28f
                 modern -> 21f
