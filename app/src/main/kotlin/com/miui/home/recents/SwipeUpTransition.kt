@@ -316,6 +316,7 @@ class SwipeUpTransition(private val service: Service, private val showOverview: 
         private var rotatingIcon: IconSurface? = null
         private val pendingIcons = mutableListOf<IconSurface>()
         private var parked = false
+        private var launchReady: (() -> Unit)? = null
         private val animating get() = finishAnimation != null || flight?.running == true || genie?.running == true
         private var fromTask = false
         private var origin: ComponentName? = null
@@ -431,8 +432,9 @@ class SwipeUpTransition(private val service: Service, private val showOverview: 
                 app.overviewMotion.close(animateWallpaper = false)
             }
             if (toHome == false) RecentsNavigation.setRecentsBehindSystemBars(false)
+            val launching = launchReady != null
             dispose()
-            if (shouldFallbackOnInterrupt(remote, wasFinishing, wasAttached, consumed, toHome, goal)) {
+            if (!launching && shouldFallbackOnInterrupt(remote, wasFinishing, wasAttached, consumed, toHome, goal)) {
                 fallback(goal)
             }
         }
@@ -719,7 +721,18 @@ class SwipeUpTransition(private val service: Service, private val showOverview: 
             parked = true
             app.trial?.stage("window.parkReturn")
             if (app.transitions.returning === this) app.transitions.returning = null
-            applyOnDraw(tx, detached, closingLeash, ready)
+            applyOnDraw(tx, detached, closingLeash) {
+                if (ready != null) {
+                    if (released || finishing) {
+                        ready()
+                    } else {
+                        // Finish the old recents controller before starting the replacement app;
+                        // launching while it is still active can merge the new task into the closing one.
+                        launchReady = ready
+                        complete(Destination.HOME)
+                    }
+                }
+            }
             // A rejected launch still needs to finish the original return.
             main.postDelayed(timeout, 1100)
             return true
@@ -1683,9 +1696,10 @@ class SwipeUpTransition(private val service: Service, private val showOverview: 
                 }
                 finishing = false
             }
+            val launching = launchReady != null
             val finished = control?.finish(toHome) == true
             dispose()
-            if (!finished) fallback(goal)
+            if (!finished && !launching) fallback(goal)
         }
 
         private fun apply(pose: WindowPose, shade: Float) {
@@ -1794,6 +1808,7 @@ class SwipeUpTransition(private val service: Service, private val showOverview: 
         private fun dispose() {
             if (released) return
             released = true
+            val asynchronousFinish = controller != null && Build.VERSION.SDK_INT < 37
             finishGeneration++
             clearPreCapture()
             requestedSlide?.ready?.invoke()
@@ -1841,6 +1856,11 @@ class SwipeUpTransition(private val service: Service, private val showOverview: 
             split = null
             desktop = null
             controller = null
+            launchReady?.let { ready ->
+                launchReady = null
+                // Android 16's controller finish is one-way; give Shell a beat to release it.
+                if (asynchronousFinish) main.postDelayed(ready, 32L) else ready()
+            }
         }
 
     }
